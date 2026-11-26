@@ -1,6 +1,6 @@
-// Service worker do Chef Express: guarda o jogo no aparelho para funcionar sem internet.
+// Service worker do Leandrão X-Tudão: guarda o jogo no aparelho para funcionar sem internet.
 // Ao publicar uma nova versão do jogo, aumente o número abaixo para os aparelhos baixarem a atualização.
-const CACHE = 'chef-express-v2';
+const CACHE = 'chef-express-v3';
 const FILES = [
   './',
   './index.html',
@@ -42,5 +42,14 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  event.respondWith(caches.match(req).then(cached => cached || fetch(req)));
+  // Demais arquivos: usa o cache; se não tiver, baixa e guarda (ex.: img/leandrao.jpeg)
+  event.respondWith(
+    caches.match(req).then(cached => cached || fetch(req).then(res => {
+      if (res.ok && new URL(req.url).origin === self.location.origin) {
+        const copy = res.clone();
+        caches.open(CACHE).then(cache => cache.put(req, copy));
+      }
+      return res;
+    }))
+  );
 });

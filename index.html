@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Chef Express - SNEC ExpoDev</title>
+<title>Leandrão X-Tudão - SNEC ExpoDev</title>
 <meta name="theme-color" content="#FF595E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Chef Express">
+<meta name="apple-mobile-web-app-title" content="X-Tudão">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -133,6 +133,35 @@
   }
 
   .mascot { animation: bob 2.4s ease-in-out infinite; flex-shrink: 0; }
+  .title-row .chef-portrait { width: 135px; height: 180px; }
+  .title-row .cat { width: 86px; height: 86px; }
+  .chef-portrait svg, .chef-face svg { width: 100%; height: 100%; display: block; }
+
+  /* Arte do Leandrão (img/leandrao.jpeg, 1152x1536): recortes por CSS */
+  .chef-crop { position: relative; width: 100%; height: 100%; overflow: hidden; background: #A0A0A0; border: 4px solid #4A2E1B; }
+  .chef-crop img { position: absolute; max-width: none; height: auto; display: block; }
+  .chef-crop.portrait { border-radius: 18px; box-shadow: 0 5px 0 #4A2E1B; }
+  .chef-crop.portrait img { width: 140%; left: -21.9%; top: -5.5%; }        /* do peito para cima */
+  .chef-crop.face { border-radius: 50%; box-shadow: 0 4px 0 #4A2E1B; }
+  .chef-crop.face img { width: 230.4%; left: -66%; top: -19%; }           /* só o rosto */
+  .chef-crop.face::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(217, 4, 41, 0.45);
+    mix-blend-mode: multiply;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .chef-box.angry .chef-crop.face::after { opacity: 1; }
+
+  #ranking-screen {
+    background: radial-gradient(circle at top, #FFE599 0%, #FFD166 100%);
+    text-align: center;
+    gap: 14px;
+  }
+  .ranking-title { color: #E76F51; font-size: 1.2rem; }
+  #ranking-list .rank-row { font-size: 1.05rem; padding: 4px 8px; }
   .mascot.cat { animation-delay: -1.2s; }
   @keyframes bob {
     0%, 100% { transform: translateY(0) rotate(-3deg); }
@@ -140,7 +169,7 @@
   }
 
   .game-title {
-    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-size: clamp(2rem, 5vw, 3.4rem);
     color: #FF595E;
     text-shadow: 3px 3px 0 #4A2E1B, -2px -2px 0 #4A2E1B, 2px -2px 0 #4A2E1B, -2px 2px 0 #4A2E1B, 0 6px 0 #4A2E1B;
     letter-spacing: 1px;
@@ -586,7 +615,7 @@
   .player-tag {
     position: absolute;
     left: 10px;
-    bottom: 8px;
+    top: 8px;
     background: #3A86FF;
     color: #fff;
     border: 3px solid #4A2E1B;
@@ -602,6 +631,46 @@
     text-overflow: ellipsis;
   }
   .player-tag.p1 { background: #E63946; }
+
+  /* Chef que reage às jogadas */
+  .chef-box {
+    position: relative;
+    width: 86px;
+    height: 86px;
+    flex-shrink: 0;
+    transition: filter 0.2s;
+  }
+  .chef-face { width: 100%; height: 100%; }
+  .chef-box.happy { animation: chefHappy 0.45s ease-out; }
+  .chef-box.cheer { animation: chefCheer 0.7s ease-out; }
+  .chef-box.angry { animation: chefAngry 0.45s; filter: drop-shadow(0 0 10px rgba(217, 4, 41, 0.75)); }
+  @keyframes chefHappy { 40% { transform: translateY(-10px) scale(1.06); } }
+  @keyframes chefCheer {
+    25% { transform: translateY(-16px) rotate(-8deg) scale(1.1); }
+    55% { transform: translateY(-4px) rotate(8deg) scale(1.05); }
+  }
+  @keyframes chefAngry {
+    0%, 100% { transform: translateX(0); }
+    15% { transform: translateX(-7px) rotate(-5deg); }
+    35% { transform: translateX(7px) rotate(5deg); }
+    55% { transform: translateX(-5px) rotate(-3deg); }
+    75% { transform: translateX(5px) rotate(3deg); }
+  }
+  .chef-fx {
+    position: absolute;
+    top: -6px;
+    right: -8px;
+    font-size: 1.7rem;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .chef-fx.show { animation: fxPop 1.1s ease-out forwards; }
+  @keyframes fxPop {
+    0% { opacity: 0; transform: scale(0.3); }
+    20% { opacity: 1; transform: scale(1.3); }
+    40%, 75% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: translateY(-14px) scale(0.9); }
+  }
 
   .plate-zone {
     display: flex;
@@ -893,7 +962,7 @@
   @media (min-width: 760px) {
     .bottom-row { flex-direction: row; align-items: stretch; border-top: 0; }
     .bottom-row .prep-area {
-      width: 36%;
+      width: 40%;
       height: auto;
       min-height: 170px;
       border-bottom: none;
@@ -901,8 +970,8 @@
       justify-content: space-evenly;
       padding: 8px 10px;
     }
-    .bottom-row .plate-zone { width: clamp(150px, 19vw, 220px); }
-    .bottom-row .btn-trash { padding: 8px 12px; font-size: 0.92rem; }
+    .bottom-row .plate-zone { width: clamp(125px, 16vw, 190px); }
+    .bottom-row .btn-trash { padding: 8px 10px; font-size: 0.88rem; }
     .bottom-row .ingredients-grid { flex: 1; width: auto; grid-auto-rows: 1fr; }
   }
 
@@ -938,18 +1007,23 @@
     .req-step .step-num { font-size: 0.62rem; font-weight: 700; }
     .player-tag { left: auto; right: 8px; top: 6px; bottom: auto; font-size: 0.75rem; padding: 1px 8px; border-width: 2px; }
     .btn-trash { padding: 8px 10px; font-size: 0.85rem; }
+    .prep-area { padding: 8px 10px; }
+    .chef-box { width: 72px; height: 72px; }
     .instructions-box { font-size: 0.88rem; }
     .instructions-box .kbd-tip { display: none; }
     #start-screen { padding-top: 62px; gap: 10px; }
     .corner-btns .icon-btn { width: 36px; height: 36px; font-size: 1rem; }
-    .title-row .mascot { width: 54px; height: 54px; }
+    .title-row .chef-portrait { width: 78px; height: 104px; }
+    .title-row .cat { width: 54px; height: 54px; }
     .btn-play { font-size: 1.4rem; padding: 10px 30px; }
     .btn-play.secondary { font-size: 1.1rem; padding: 10px 20px; }
     .duel-card .dscore { font-size: 1.9rem; }
   }
 
   @media (max-height: 600px) {
-    .title-row .mascot { display: none; }
+    .title-row .chef-portrait { width: 105px; height: 140px; }
+    .title-row .cat { width: 64px; height: 64px; }
+    #start-screen { gap: 10px; }
   }
 </style>
 </head>
@@ -969,18 +1043,9 @@
     <div class="badge-event">SNEC ExpoDev • Projeto em IA</div>
 
     <div class="title-row">
-      <svg class="mascot" width="78" height="78" viewBox="0 0 120 120" aria-hidden="true">
-        <circle cx="60" cy="72" r="34" fill="#FFD6A5" stroke="#4A2E1B" stroke-width="4"/>
-        <path d="M32 46 C20 35, 35 12, 60 15 C85 12, 100 35, 88 46 Z" fill="#FFFFFF" stroke="#4A2E1B" stroke-width="4"/>
-        <rect x="35" y="42" width="50" height="12" rx="4" fill="#FF595E" stroke="#4A2E1B" stroke-width="3"/>
-        <circle cx="48" cy="68" r="4" fill="#4A2E1B"/>
-        <circle cx="72" cy="68" r="4" fill="#4A2E1B"/>
-        <circle cx="40" cy="76" r="5" fill="#FF9999" opacity="0.7"/>
-        <circle cx="80" cy="76" r="5" fill="#FF9999" opacity="0.7"/>
-        <path d="M48 82 Q60 94 72 82" fill="none" stroke="#4A2E1B" stroke-width="4" stroke-linecap="round"/>
-      </svg>
-      <h1 class="game-title">Chef <span>Express</span></h1>
-      <div class="mascot cat" id="start-cat" style="width:78px;height:78px"></div>
+      <div class="mascot chef-portrait" id="start-chef"></div>
+      <h1 class="game-title">Leandrão <span>X-Tudão</span></h1>
+      <div class="mascot cat" id="start-cat"></div>
     </div>
 
     <div class="instructions-box">
@@ -994,11 +1059,20 @@
     <div class="btn-row">
       <button class="btn-play" onclick="startSolo()">JOGAR</button>
       <button class="btn-play secondary" onclick="openDuelSetup()">⚔️ Duelo</button>
+      <button class="btn-play ghost" onclick="openRanking()">🏆 Ranking</button>
     </div>
+  </div>
 
-    <div class="leaderboard-mini">
-      <h3 id="start-rank-title" title="Clique duas vezes para zerar o ranking">🏆 Top Chefs da Feira</h3>
-      <div id="start-rank-list"></div>
+  <!-- ===== RANKING ===== -->
+  <div id="ranking-screen" class="screen">
+    <h1 class="game-title" style="font-size:2.4rem;">🏆 Ranking</h1>
+    <div class="panel">
+      <h3 id="ranking-title" class="ranking-title" title="Clique duas vezes para zerar o ranking">Top Chefs da Feira</h3>
+      <div id="ranking-list"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-play ghost" onclick="goMenu()">Voltar</button>
+      <button class="btn-play" onclick="startSolo()">JOGAR</button>
     </div>
   </div>
 
@@ -1061,6 +1135,11 @@
       <div class="prep-area">
         <div class="player-tag" id="player-tag"></div>
 
+        <div class="chef-box" id="chef-box">
+          <div class="chef-face" id="chef-face"></div>
+          <div class="chef-fx" id="chef-fx"></div>
+        </div>
+
         <div class="plate-zone" id="plate-zone">
           <div class="plate-stack" id="plate-stack"></div>
           <div class="plate-graphic"></div>
@@ -1068,7 +1147,7 @@
 
         <button class="btn-trash" onclick="clearPlate()">
           <span style="font-size:1.4rem;">🗑️</span>
-          <span>Limpar Prato</span>
+          <span>Limpar</span>
         </button>
       </div>
 
@@ -1300,6 +1379,76 @@
       s += `<path d="M32 26 L34 6 L43 16 L50 2 L57 16 L66 6 L68 26 Z" fill="#FFD166" stroke="${line}" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="18" r="3" fill="#E63946"/>`;
     }
     return s + '</svg>';
+  }
+
+  // ================== CHEF LEANDRÃO ==================
+  // Imagens do chef (coloque os arquivos na pasta img/). Se só existir a normal,
+  // as expressões de feliz/bravo usam a mesma imagem com animações e efeitos.
+  // Para usar desenhos diferentes por expressão, preencha happy/angry com outros arquivos.
+  const CHEF_IMAGES = { normal: 'img/leandrao.jpeg', happy: null, angry: null };
+
+  // Desenho provisório usado enquanto não há imagem
+  function chefSVG(mood) {
+    const line = '#4A2E1B';
+    const face = mood === 'angry' ? '#FFB0A0' : '#FFD6A5';
+    let eyes, mouth, extra = '';
+    if (mood === 'happy') {
+      eyes = `<path d="M40 68 Q47 60 54 68 M66 68 Q73 60 80 68" fill="none" stroke="${line}" stroke-width="4" stroke-linecap="round"/>`;
+      mouth = `<path d="M44 80 Q60 100 76 80 Z" fill="#FF6B6B" stroke="${line}" stroke-width="4" stroke-linejoin="round"/>`;
+    } else if (mood === 'angry') {
+      eyes = `<path d="M38 58 L54 64 M82 58 L66 64" stroke="${line}" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="48" cy="70" r="4" fill="${line}"/><circle cx="72" cy="70" r="4" fill="${line}"/>`;
+      mouth = `<path d="M46 90 Q60 80 74 90" fill="none" stroke="${line}" stroke-width="4" stroke-linecap="round"/>`;
+    } else {
+      eyes = `<circle cx="48" cy="68" r="4" fill="${line}"/><circle cx="72" cy="68" r="4" fill="${line}"/>`;
+      mouth = `<path d="M48 82 Q60 94 72 82" fill="none" stroke="${line}" stroke-width="4" stroke-linecap="round"/>`;
+    }
+    if (mood !== 'angry') extra = `<circle cx="40" cy="76" r="5" fill="#FF9999" opacity="0.7"/><circle cx="80" cy="76" r="5" fill="#FF9999" opacity="0.7"/>`;
+    return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="60" cy="72" r="34" fill="${face}" stroke="${line}" stroke-width="4"/>
+      <path d="M32 46 C20 35, 35 12, 60 15 C85 12, 100 35, 88 46 Z" fill="#FFFFFF" stroke="${line}" stroke-width="4"/>
+      <rect x="35" y="42" width="50" height="12" rx="4" fill="#FF595E" stroke="${line}" stroke-width="3"/>
+      ${extra}${eyes}${mouth}</svg>`;
+  }
+
+  // variant: 'face' (rostinho no jogo) | 'portrait' (tela inicial)
+  function chefMarkup(mood, variant = 'face') {
+    const src = CHEF_IMAGES[mood] || CHEF_IMAGES.normal;
+    if (!src) return chefSVG(mood);
+    return `<div class="chef-crop ${variant}"><img src="${src}" alt="Chef Leandrão" draggable="false" onerror="chefImageMissing()"></div>`;
+  }
+
+  // Se a imagem não existir (ainda), volta para o desenho provisório
+  function chefImageMissing() {
+    if (!CHEF_IMAGES.normal) return;
+    CHEF_IMAGES.normal = CHEF_IMAGES.happy = CHEF_IMAGES.angry = null;
+    $('start-chef').innerHTML = chefMarkup('normal', 'portrait');
+    const mood = chefMood || 'normal';
+    chefMood = null;
+    setChef(mood);
+  }
+
+  let chefTimer = null;
+  let chefMood = null;
+  // mood: 'normal' | 'happy' | 'angry'; anim: 'happy' | 'cheer' | 'angry'
+  function setChef(mood, anim = null, fx = '', ms = 900) {
+    const box = $('chef-box');
+    if (!box) return;
+    if (mood !== chefMood) {
+      $('chef-face').innerHTML = chefMarkup(mood);
+      chefMood = mood;
+    }
+    box.classList.remove('happy', 'cheer', 'angry');
+    if (anim) { void box.offsetWidth; box.classList.add(anim); }
+    if (fx) {
+      const fxEl = $('chef-fx');
+      fxEl.textContent = fx;
+      fxEl.classList.remove('show'); void fxEl.offsetWidth; fxEl.classList.add('show');
+    }
+    clearTimeout(chefTimer);
+    if (mood !== 'normal') {
+      chefTimer = setTimeout(() => { box.classList.remove('happy', 'cheer', 'angry'); setChef('normal'); }, ms);
+    }
   }
 
   function moodFor(pct) {
@@ -1542,6 +1691,8 @@
       grid.appendChild(btn);
     });
     $('start-cat').innerHTML = catSVG({ coat: CAT_COATS[0], eye: CAT_EYES[0], acc: 'bow' }, 'happy');
+    $('start-chef').innerHTML = chefMarkup('normal', 'portrait');
+    setChef('normal');
     updateAudioButtons();
     renderLeaderboards();
   }
@@ -1581,6 +1732,11 @@
     mode = 'solo';
     roundDuration = SOLO_DURATION;
     startRound();
+  }
+
+  function openRanking() {
+    renderLeaderboards();
+    showScreen('ranking-screen');
   }
 
   function openDuelSetup() {
@@ -1659,6 +1815,7 @@
     spawnOrder();
     spawnOrder();
     selectedOrderId = orders[0].id;
+    setChef('normal');
 
     updateHUD();
     renderOrders(true);
@@ -1744,6 +1901,7 @@
     const card = $(`card-${expired.id}`);
     if (card) catPop(expired.cat, card, false);
     soundHiss();
+    setChef('angry', 'angry', '💢', 1400);
     showToast(`😾 ${expired.cat.name} cansou de esperar! Combo zerado`, true);
     combo = 1;
     orders.splice(index, 1);
@@ -1815,6 +1973,7 @@
       const pts = 10 * combo;
       score += pts;
       flashButton(btn, 'ok');
+      setChef('happy', 'happy', '', 700);
       floatText(`+${pts}`, $('plate-zone'), true);
       updateHUD(true);
       renderPlate(true);
@@ -1827,6 +1986,7 @@
       combo = 1;
       updateHUD();
       flashButton(btn, 'wrong');
+      setChef('angry', 'angry', '💢', 1200);
       showToast(`❌ Errou! Agora vai: ${ING_BY_ID[expectedIng].name}`, true);
       flashButton($(`ing-${expectedIng}`), 'hint', 1200); // dica: o botão certo pisca
       const plateZone = $('plate-zone');
@@ -1849,6 +2009,7 @@
 
     if (combo > comboBefore && combo >= 3) soundCombo(); else soundSuccess();
     soundMeow(true, 0.15);
+    setChef('happy', 'cheer', combo >= MAX_COMBO ? '🔥' : '✨', 1400);
 
     const card = $(`card-${order.id}`);
     if (card) catPop(order.cat, card, true);
@@ -2211,7 +2372,7 @@
           <span>${entry.score} pts</span>
         </div>`).join('');
     };
-    $('start-rank-list').innerHTML = build(3);
+    $('ranking-list').innerHTML = build(10);
     $('end-rank-list').innerHTML = build(5);
   }
 
@@ -2227,7 +2388,7 @@
   $('player-name').addEventListener('keydown', e => { if (e.key === 'Enter') saveScore(); });
   $('duel-name-1').addEventListener('keydown', e => { if (e.key === 'Enter') $('duel-name-2').focus(); });
   $('duel-name-2').addEventListener('keydown', e => { if (e.key === 'Enter') startDuel(); });
-  $('start-rank-title').addEventListener('dblclick', resetRanking);
+  $('ranking-title').addEventListener('dblclick', resetRanking);
 
   // qualquer interação adia a volta automática para o início
   ['pointerdown', 'keydown', 'input'].forEach(evt =>
