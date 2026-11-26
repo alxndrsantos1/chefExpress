@@ -1,0 +1,46 @@
+// Service worker do Chef Express: guarda o jogo no aparelho para funcionar sem internet.
+// Ao publicar uma nova versão do jogo, aumente o número abaixo para os aparelhos baixarem a atualização.
+const CACHE = 'chef-express-v2';
+const FILES = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './fonts/fredoka-latin.woff2',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+// Rede primeiro para a página (pega atualizações quando há internet), cache para o resto.
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req)
+        .then(res => {
+          const copy = res.clone();
+          caches.open(CACHE).then(cache => cache.put('./index.html', copy));
+          return res;
+        })
+        .catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
+  event.respondWith(caches.match(req).then(cached => cached || fetch(req)));
+});

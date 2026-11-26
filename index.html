@@ -1,0 +1,2289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Chef Express - SNEC ExpoDev</title>
+<meta name="theme-color" content="#FF595E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chef Express">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  /* Fonte local (funciona offline). Fredoka - SIL Open Font License */
+  @font-face {
+    font-family: 'Fredoka';
+    src: url('fonts/fredoka-latin.woff2') format('woff2');
+    font-weight: 300 700;
+    font-display: swap;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    margin: 0;
+    padding: 0;
+    font-family: 'Fredoka', 'Comic Sans MS', cursive, sans-serif;
+  }
+
+  button { touch-action: manipulation; }
+
+  body {
+    background: linear-gradient(135deg, #FF9A9E 0%, #FECFEF 50%, #F6D365 100%);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    padding: 10px;
+  }
+
+  #game-container {
+    width: 100%;
+    max-width: 960px;
+    height: 92vh;
+    height: 92dvh;
+    max-height: 680px;
+    background: #FFF8E7;
+    border: 6px solid #4A2E1B;
+    border-radius: 28px;
+    box-shadow: 0 14px 0 #4A2E1B, 0 22px 35px rgba(0,0,0,0.25);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---------- Telas ---------- */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 10;
+  }
+  .screen.active { display: flex; }
+  /* evita toques acidentais logo que a tela aparece */
+  .screen.entering { pointer-events: none; }
+
+  .corner-btns {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 8px;
+    z-index: 15;
+  }
+
+  .icon-btn {
+    background: #FFFDF9;
+    border: 3px solid #4A2E1B;
+    border-radius: 12px;
+    width: 42px;
+    height: 42px;
+    font-size: 1.2rem;
+    box-shadow: 0 3px 0 #4A2E1B;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .icon-btn:active { transform: translateY(3px); box-shadow: 0 0 0 #4A2E1B; }
+  .icon-btn.off { opacity: 0.4; }
+  .install-btn {
+    width: auto;
+    padding: 0 12px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #4A2E1B;
+    display: none;
+  }
+
+  /* ---------- Tela Inicial ---------- */
+  #start-screen {
+    background: radial-gradient(circle at top, #FFE599 0%, #FFD166 100%);
+    text-align: center;
+    gap: 12px;
+  }
+
+  .badge-event {
+    background: #FF595E;
+    color: #fff;
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 3px solid #4A2E1B;
+    font-size: 0.95rem;
+    font-weight: 700;
+    box-shadow: 0 4px 0 #4A2E1B;
+    letter-spacing: 0.5px;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .mascot { animation: bob 2.4s ease-in-out infinite; flex-shrink: 0; }
+  .mascot.cat { animation-delay: -1.2s; }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-6px) rotate(3deg); }
+  }
+
+  .game-title {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    color: #FF595E;
+    text-shadow: 3px 3px 0 #4A2E1B, -2px -2px 0 #4A2E1B, 2px -2px 0 #4A2E1B, -2px 2px 0 #4A2E1B, 0 6px 0 #4A2E1B;
+    letter-spacing: 1px;
+    line-height: 1.1;
+  }
+  .game-title span { color: #52B788; }
+
+  .instructions-box {
+    background: #FFFDF9;
+    border: 4px solid #4A2E1B;
+    border-radius: 20px;
+    padding: 10px 18px;
+    max-width: 600px;
+    box-shadow: 0 6px 0 #4A2E1B;
+    color: #4A2E1B;
+    font-size: 0.98rem;
+    line-height: 1.4;
+    text-align: left;
+  }
+  .instructions-box .kbd-tip {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.82rem;
+    color: #8A6A50;
+    text-align: center;
+  }
+
+  kbd {
+    background: #4A2E1B;
+    color: #FFD166;
+    border-radius: 5px;
+    padding: 0 5px;
+    font-size: 0.78rem;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .btn-play {
+    background: #52B788;
+    color: #fff;
+    font-size: 1.7rem;
+    font-weight: 700;
+    padding: 12px 44px;
+    border: 4px solid #4A2E1B;
+    border-radius: 50px;
+    box-shadow: 0 8px 0 #2D6A4F, 0 10px 0 #4A2E1B;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+    margin-top: 4px;
+  }
+  .btn-play:hover { filter: brightness(1.08); transform: translateY(-2px); }
+  .btn-play:active { transform: translateY(6px); box-shadow: 0 2px 0 #2D6A4F, 0 4px 0 #4A2E1B; }
+
+  .btn-play.secondary {
+    background: #3A86FF;
+    box-shadow: 0 8px 0 #1D4ED8, 0 10px 0 #4A2E1B;
+    font-size: 1.35rem;
+    padding: 12px 28px;
+  }
+  .btn-play.secondary:active { box-shadow: 0 2px 0 #1D4ED8, 0 4px 0 #4A2E1B; }
+
+  .btn-play.ghost {
+    background: #FFFDF9;
+    color: #4A2E1B;
+    box-shadow: 0 6px 0 #4A2E1B;
+    font-size: 1.1rem;
+    padding: 10px 24px;
+  }
+  .btn-play.ghost:active { box-shadow: 0 1px 0 #4A2E1B; }
+
+  .leaderboard-mini {
+    background: rgba(255, 255, 255, 0.85);
+    border: 3px solid #4A2E1B;
+    border-radius: 16px;
+    padding: 8px 18px;
+    width: 100%;
+    max-width: 400px;
+    font-size: 0.95rem;
+    color: #4A2E1B;
+  }
+  .leaderboard-mini h3 {
+    font-size: 1.05rem;
+    margin-bottom: 4px;
+    color: #E76F51;
+  }
+
+  .rank-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 6px;
+    border-bottom: 1px dashed #D4A373;
+    border-radius: 8px;
+  }
+  .rank-row:last-child { border-bottom: none; }
+  .rank-row.me {
+    background: #FFF3B0;
+    outline: 2px solid #FF9F1C;
+    animation: pulse 0.6s 3 alternate;
+  }
+  .rank-empty { color: #8A6A50; font-size: 0.9rem; }
+
+  /* ---------- Duelo: configuração / vez / resultado ---------- */
+  #duel-setup, #turn-screen, #duel-result {
+    background: radial-gradient(circle at top, #E0C3FC 0%, #A2D2FF 100%);
+    text-align: center;
+    gap: 14px;
+  }
+
+  .panel {
+    background: #FFFDF9;
+    border: 4px solid #4A2E1B;
+    border-radius: 24px;
+    padding: 18px 24px;
+    box-shadow: 0 8px 0 #4A2E1B;
+    width: 100%;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: #4A2E1B;
+  }
+
+  .duel-field { display: flex; flex-direction: column; gap: 4px; text-align: left; font-weight: 700; }
+  .duel-field.p1 { color: #E63946; }
+  .duel-field.p2 { color: #1D4ED8; }
+
+  .turn-name {
+    font-size: clamp(2.2rem, 7vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: #FFD166;
+    text-shadow: 3px 3px 0 #4A2E1B, -2px -2px 0 #4A2E1B, 2px -2px 0 #4A2E1B, -2px 2px 0 #4A2E1B, 0 5px 0 #4A2E1B;
+    word-break: break-word;
+  }
+  .turn-sub { font-size: 1.15rem; font-weight: 600; color: #4A2E1B; }
+
+  .duel-cards {
+    display: flex;
+    gap: 14px;
+    width: 100%;
+    max-width: 620px;
+    justify-content: center;
+  }
+  .duel-card {
+    flex: 1 1 0;
+    min-width: 0;
+    background: #FFFDF9;
+    border: 4px solid #4A2E1B;
+    border-radius: 22px;
+    padding: 14px 10px;
+    box-shadow: 0 6px 0 #4A2E1B;
+    color: #4A2E1B;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+    position: relative;
+  }
+  .duel-card.winner {
+    background: #FFF3B0;
+    box-shadow: 0 0 0 5px #FFB703, 0 8px 0 #4A2E1B;
+    transform: scale(1.04);
+  }
+  .duel-card .crown { font-size: 2.2rem; line-height: 1; height: 2.2rem; }
+  .duel-card .dname { font-size: 1.3rem; font-weight: 700; word-break: break-word; }
+  .duel-card .dscore { font-size: 2.4rem; font-weight: 700; color: #FF595E; text-shadow: 2px 2px 0 #4A2E1B; line-height: 1; }
+  .duel-card .dstats { font-size: 0.85rem; font-weight: 600; color: #6B4F3A; }
+
+  /* ---------- Tela de Jogo ---------- */
+  #game-screen {
+    padding: 0;
+    justify-content: space-between;
+    background: #F4E4C1;
+  }
+
+  .hud {
+    width: 100%;
+    background: #FF595E;
+    border-bottom: 5px solid #4A2E1B;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    z-index: 5;
+  }
+
+  .hud-item {
+    background: #4A2E1B;
+    padding: 6px 16px;
+    border-radius: 16px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 2px solid #FFE599;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .hud-item.bump { animation: bump 0.25s; }
+  @keyframes bump { 50% { transform: scale(1.18); } }
+  .hud-item.combo-hot { background: #E76F51; }
+  .hud-item.combo-max { background: #FF9F1C; animation: pulse 0.5s infinite alternate; }
+  .hud-item.timer-warning { background: #D90429; animation: pulse 0.6s infinite alternate; }
+  .hud-btns { display: flex; gap: 6px; }
+  .hud .icon-btn { width: 38px; height: 38px; font-size: 1.05rem; }
+
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.08); }
+  }
+
+  /* Pedidos */
+  .orders-wrap {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bottom-row {
+    width: 100%;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .orders-area {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    background: repeating-linear-gradient(90deg, #FFE8D6, #FFE8D6 35px, #FFD7BA 35px, #FFD7BA 70px);
+    border-bottom: 5px solid #4A2E1B;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 16px;
+    overflow: auto;
+  }
+
+  .order-card {
+    background: #FFFDF9;
+    border: 4px solid #4A2E1B;
+    border-radius: 18px;
+    flex: 0 1 270px;
+    min-width: 205px;
+    padding: 6px 10px 8px;
+    box-shadow: 0 6px 0 #4A2E1B;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+    position: relative;
+    margin: auto 0;  /* centraliza sem cortar quando falta espaço */
+  }
+  .order-card:first-child { margin-left: auto; }
+  .order-card:last-child { margin-right: auto; }
+
+  .order-card.new { animation: slideIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+  @keyframes slideIn { from { transform: translateY(-40px) scale(0.85); opacity: 0; } }
+
+  .order-card.vip { background: #FFF8DC; border-color: #B7791F; }
+
+  .order-card.selected {
+    border-color: #52B788;
+    box-shadow: 0 0 0 4px #52B788, 0 8px 0 #4A2E1B;
+    transform: translateY(-4px);
+  }
+
+  .order-card.urgent:not(.selected) { animation: wiggle 0.5s infinite; }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-1.5deg); }
+    75% { transform: rotate(1.5deg); }
+  }
+
+  .order-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #4A2E1B;
+  }
+
+  .cat-avatar {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+  }
+  .cat-avatar svg { width: 100%; height: 100%; display: block; }
+  .order-card.urgent .cat-avatar { animation: catAngry 0.4s infinite alternate; }
+  @keyframes catAngry { to { transform: translateY(-2px) rotate(-6deg); } }
+
+  .order-who {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+  .order-who .cat-name { font-size: 0.78rem; font-weight: 600; color: #8A6A50; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .order-who .recipe-name { font-size: 1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .order-badge {
+    background: #FFD166;
+    border: 2px solid #4A2E1B;
+    border-radius: 10px;
+    padding: 2px 7px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .order-card.selected .order-badge { background: #52B788; color: #fff; }
+  .order-card.vip .order-badge { background: #FFB703; color: #4A2E1B; }
+
+  .timer-bar-bg {
+    width: 100%;
+    height: 10px;
+    background: #E5E5E5;
+    border: 2px solid #4A2E1B;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .timer-bar-fill {
+    height: 100%;
+    background: #52B788;
+    width: 100%;
+    transition: background-color 0.3s;
+  }
+
+  .order-ingredients {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(5, auto);
+    align-content: start;
+    gap: 3px;
+    background: #F8F9FA;
+    padding: 5px;
+    border-radius: 12px;
+    border: 2px dashed #CBD5E1;
+  }
+  /* receitas longas: 2 colunas (1–4 à esquerda, 5–8 à direita) */
+  .order-ingredients.long { grid-template-rows: repeat(4, auto); }
+  .order-ingredients.long .req-step { font-size: 0.78rem; gap: 4px; padding: 1px 4px; }
+
+  .req-step {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.86rem;
+    color: #4A2E1B;
+    white-space: nowrap;
+    padding: 1px 6px;
+    border-radius: 8px;
+    background: #fff;
+    border: 2px solid #E2E8F0;
+  }
+  .req-step.done {
+    background: #D8F3DC;
+    border-color: #52B788;
+    text-decoration: line-through;
+    opacity: 0.7;
+  }
+  .req-step.current {
+    border-color: #FF9F1C;
+    background: #FFF3B0;
+    font-weight: 700;
+  }
+
+  /* Gatinho que aparece ao entregar / quando desiste */
+  .cat-pop {
+    position: absolute;
+    z-index: 32;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translate(-50%, -50%);
+  }
+  .cat-pop svg { width: 90px; height: 90px; }
+  .cat-pop .bubble {
+    background: #FFFDF9;
+    border: 3px solid #4A2E1B;
+    border-radius: 14px;
+    padding: 2px 10px;
+    font-weight: 700;
+    color: #4A2E1B;
+    white-space: nowrap;
+    margin-bottom: -4px;
+  }
+  .cat-pop.happy { animation: catHappy 1.3s ease-out forwards; }
+  .cat-pop.angry { animation: catLeave 1.3s ease-in forwards; }
+  @keyframes catHappy {
+    0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+    20% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+    35% { transform: translate(-50%, -55%) scale(1); }
+    75% { transform: translate(-50%, -60%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -90%) scale(0.9); opacity: 0; }
+  }
+  @keyframes catLeave {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+    20% { transform: translate(-50%, -50%) scale(1.05); opacity: 1; }
+    30%, 50% { transform: translate(-52%, -50%) rotate(-4deg); }
+    40%, 60% { transform: translate(-48%, -50%) rotate(4deg); }
+    100% { transform: translate(-50%, 10%) rotate(10deg); opacity: 0; }
+  }
+  .heart {
+    position: absolute;
+    z-index: 31;
+    pointer-events: none;
+    font-size: 1.4rem;
+    animation: heartUp 1.1s ease-out forwards;
+  }
+  @keyframes heartUp {
+    to { transform: translate(var(--dx), -110px) scale(1.3); opacity: 0; }
+  }
+
+  /* Área de montagem */
+  .prep-area {
+    width: 100%;
+    height: 170px;
+    flex-shrink: 0;
+    background: #D4A373;
+    border-bottom: 5px solid #4A2E1B;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 8px 16px;
+    position: relative;
+  }
+
+  .player-tag {
+    position: absolute;
+    left: 10px;
+    bottom: 8px;
+    background: #3A86FF;
+    color: #fff;
+    border: 3px solid #4A2E1B;
+    border-radius: 12px;
+    padding: 2px 10px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: none;
+    z-index: 3;
+    max-width: 45%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .player-tag.p1 { background: #E63946; }
+
+  .plate-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    width: clamp(160px, 40vw, 240px);
+    height: 150px;
+    position: relative;
+  }
+  .plate-stack {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    width: 100%;
+    margin-bottom: -16px;
+    z-index: 2;
+  }
+  .plate-graphic {
+    width: 88%;
+    height: 34px;
+    background: #FFFFFF;
+    border: 4px solid #4A2E1B;
+    border-radius: 50%;
+    box-shadow: 0 6px 0 #4A2E1B, inset 0 -5px 0 #CBD5E1;
+  }
+
+  /* Camadas do lanche (CSS puro) */
+  .layer {
+    border: 3px solid #4A2E1B;
+    margin: -3px 0;
+    position: relative;
+    animation: dropIn 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes dropIn {
+    from { transform: translateY(-30px) scale(1.15); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .layer.pao_base { width: 72%; height: 18px; background: #E9A752; border-radius: 6px 6px 20px 20px; box-shadow: inset 0 4px 0 #F6C77E; }
+  .layer.carne { width: 78%; height: 16px; background: #7B3F20; border-radius: 10px; box-shadow: inset 0 -4px 0 #5C2E15; }
+  .layer.queijo { width: 82%; height: 8px; background: #FFC93C; border-radius: 3px; }
+  .layer.queijo::after {
+    content: ''; position: absolute; top: 100%; left: 10%; width: 80%; height: 9px;
+    background: radial-gradient(circle at 50% 0, #FFC93C 5px, transparent 6px) 0 0 / 20px 10px repeat-x;
+  }
+  .layer.alface { width: 86%; height: 9px; background: #6BCB3D; border-radius: 10px; }
+  .layer.alface::after {
+    content: ''; position: absolute; top: 80%; left: 4%; width: 92%; height: 7px;
+    background: radial-gradient(circle at 50% 0, #6BCB3D 5px, transparent 6px) 0 0 / 13px 8px repeat-x;
+  }
+  .layer.tomate { width: 74%; height: 10px; background: linear-gradient(90deg, #E63946 0 48%, #4A2E1B 48% 52%, #E63946 52%); border-radius: 8px; box-shadow: inset 0 3px 0 #FF7B84; }
+  .layer.ovo { width: 74%; height: 12px; background: radial-gradient(ellipse 16% 75% at 50% 50%, #FFB703 95%, #FFFDF9 100%); border-radius: 14px; }
+  .layer.bacon { width: 80%; height: 9px; background: repeating-linear-gradient(90deg, #B5451B 0 12px, #F4A28C 12px 18px); border-radius: 5px; }
+  .layer.cebola { width: 70%; height: 8px; background: repeating-linear-gradient(90deg, #9D4EDD 0 9px, #E0AAFF 9px 13px); border-radius: 10px; }
+  .layer.picles { width: 66%; height: 8px; background: radial-gradient(circle, #B7E4C7 2px, transparent 3px) 2px 0 / 12px 8px, #40916C; border-radius: 8px; }
+  .layer.pao_topo {
+    width: 74%; height: 28px;
+    background: radial-gradient(ellipse 2.5px 1.6px, #FFF6DA 95%, transparent 100%) 4px 4px / 16px 10px, #E9A752;
+    border-radius: 60px 60px 8px 8px;
+    box-shadow: inset 0 -5px 0 #C98A3D;
+  }
+
+  .flying-dish {
+    position: absolute;
+    pointer-events: none;
+    z-index: 25;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    animation: flyAway 0.6s ease-in forwards;
+  }
+  @keyframes flyAway { to { transform: translateY(-220px) scale(0.5) rotate(-12deg); opacity: 0; } }
+
+  .btn-trash {
+    background: #EF476F;
+    color: #fff;
+    border: 4px solid #4A2E1B;
+    border-radius: 18px;
+    padding: 10px 16px;
+    font-size: 1rem;
+    font-weight: 700;
+    box-shadow: 0 5px 0 #4A2E1B;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .btn-trash:active { transform: translateY(4px); box-shadow: 0 1px 0 #4A2E1B; }
+
+  .feedback-toast {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #4A2E1B;
+    color: #FFD166;
+    padding: 6px 18px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 20;
+    white-space: nowrap;
+    max-width: 96%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .feedback-toast.bad { background: #D90429; color: #fff; }
+  .feedback-toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+
+  /* Bancada de ingredientes */
+  .ingredients-grid {
+    width: 100%;
+    flex-shrink: 0;
+    background: #FAEDCD;
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 9px;
+  }
+
+  .ing-btn {
+    background: #FFFDF9;
+    border: 4px solid #4A2E1B;
+    border-radius: 16px;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    box-shadow: 0 5px 0 #4A2E1B;
+    cursor: pointer;
+    transition: transform 0.08s, background 0.1s;
+    position: relative;
+    min-width: 0;
+  }
+  .ing-btn:hover { background: #FFF3B0; }
+  .ing-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #4A2E1B; }
+  .ing-btn.ok { background: #D8F3DC; }
+  .ing-btn.wrong { background: #FFCCD5; }
+  .ing-btn.hint { background: #FFF3B0; border-color: #FF9F1C; animation: pulse 0.3s 4 alternate; }
+
+  .ing-key {
+    position: absolute;
+    top: 2px;
+    left: 7px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #B08968;
+  }
+  .ing-icon svg { width: 2.6rem; height: 2.6rem; display: block; }
+  .step-icon svg { width: 1.15rem; height: 1.15rem; display: block; }
+  .ing-name { font-size: 0.88rem; font-weight: 700; color: #4A2E1B; white-space: nowrap; }
+
+  /* Efeitos */
+  .float-pts {
+    position: absolute;
+    pointer-events: none;
+    z-index: 30;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #FFD166;
+    text-shadow: 2px 2px 0 #4A2E1B, -2px -2px 0 #4A2E1B, 2px -2px 0 #4A2E1B, -2px 2px 0 #4A2E1B;
+    transform: translate(-50%, 0);
+    animation: floatUp 1s ease-out forwards;
+    white-space: nowrap;
+  }
+  .float-pts.small { font-size: 1.1rem; color: #fff; }
+  @keyframes floatUp { to { transform: translate(-50%, -70px); opacity: 0; } }
+
+  .confetti {
+    position: absolute;
+    width: 10px;
+    height: 14px;
+    border-radius: 3px;
+    border: 2px solid #4A2E1B;
+    pointer-events: none;
+    z-index: 30;
+    animation: confetti 0.9s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+  }
+  @keyframes confetti { to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
+
+  .shake { animation: shake 0.35s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+
+  /* Contagem regressiva */
+  .countdown {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(74, 46, 27, 0.55);
+    z-index: 40;
+  }
+  .countdown.show { display: flex; }
+  .countdown span {
+    font-size: 8rem;
+    font-weight: 700;
+    color: #FFD166;
+    text-shadow: 4px 4px 0 #4A2E1B, -3px -3px 0 #4A2E1B, 3px -3px 0 #4A2E1B, -3px 3px 0 #4A2E1B, 0 10px 0 #4A2E1B;
+    animation: popIn 0.8s ease-out;
+  }
+  @keyframes popIn {
+    0% { transform: scale(2.2); opacity: 0; }
+    30% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(0.9); opacity: 0.8; }
+  }
+
+  /* ---------- Tela final (solo) ---------- */
+  #end-screen {
+    background: radial-gradient(circle at top, #BDE0FE 0%, #A2D2FF 100%);
+    text-align: center;
+    gap: 10px;
+  }
+
+  .final-score-big {
+    font-size: 3rem;
+    color: #FF595E;
+    text-shadow: 2px 2px 0 #4A2E1B;
+    line-height: 1;
+  }
+
+  .record-banner {
+    display: none;
+    background: #FFD166;
+    border: 3px solid #4A2E1B;
+    border-radius: 14px;
+    padding: 4px 10px;
+    font-weight: 700;
+    animation: pulse 0.5s infinite alternate;
+  }
+
+  .stats-row {
+    display: flex;
+    justify-content: space-around;
+    gap: 6px;
+    background: #F8F9FA;
+    padding: 8px;
+    border-radius: 12px;
+    border: 2px solid #CBD5E1;
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+
+  .name-form { display: flex; gap: 8px; }
+
+  .name-input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 14px;
+    font-size: 1.1rem;
+    border: 3px solid #4A2E1B;
+    border-radius: 14px;
+    outline: none;
+    color: #4A2E1B;
+    font-weight: 700;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .name-input:focus { border-color: #FF9F1C; }
+
+  .btn-save {
+    background: #FF9F1C;
+    color: #fff;
+    border: 3px solid #4A2E1B;
+    border-radius: 14px;
+    padding: 10px 18px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    box-shadow: 0 4px 0 #4A2E1B;
+    cursor: pointer;
+  }
+  .btn-save:active { transform: translateY(3px); box-shadow: 0 1px 0 #4A2E1B; }
+
+  #save-confirm { display: none; color: #2D6A4F; font-weight: 700; }
+
+  /* ---------- PC e tablet deitado: prato ao lado dos ingredientes ---------- */
+  @media (min-width: 760px) {
+    .bottom-row { flex-direction: row; align-items: stretch; border-top: 0; }
+    .bottom-row .prep-area {
+      width: 36%;
+      height: auto;
+      min-height: 170px;
+      border-bottom: none;
+      border-right: 5px solid #4A2E1B;
+      justify-content: space-evenly;
+      padding: 8px 10px;
+    }
+    .bottom-row .plate-zone { width: clamp(150px, 19vw, 220px); }
+    .bottom-row .btn-trash { padding: 8px 12px; font-size: 0.92rem; }
+    .bottom-row .ingredients-grid { flex: 1; width: auto; grid-auto-rows: 1fr; }
+  }
+
+  /* telas bem baixas (notebook com zoom): HUD mais compacto */
+  @media (max-height: 560px) {
+    .hud { padding: 5px 12px; border-bottom-width: 4px; }
+    .hud-item { font-size: 1.05rem; padding: 3px 12px; }
+    .hud .icon-btn { width: 32px; height: 32px; font-size: 0.95rem; }
+  }
+
+  /* ---------- Celular ---------- */
+  @media (max-width: 600px) {
+    .hud { padding: 8px 6px; gap: 4px; }
+    .hud-item { font-size: 0.98rem; padding: 4px 8px; gap: 3px; }
+    .hud .icon-btn { width: 32px; height: 32px; font-size: 0.9rem; border-width: 2px; }
+    .ingredients-grid { gap: 5px; padding: 7px; }
+    .ing-btn { border-width: 3px; border-radius: 12px; }
+    .ing-icon svg { width: 2rem; height: 2rem; }
+    .req-step .step-icon svg { width: 1.3rem; height: 1.3rem; }
+    .ing-name { font-size: 0.66rem; }
+    .ing-key { display: none; }
+    .orders-area { gap: 7px; padding: 8px 6px; }
+    .order-card { width: auto; min-width: 0; flex: 1 1 0; padding: 5px; border-width: 3px; }
+    .order-header { flex-direction: column; align-items: center; gap: 1px; }
+    .cat-avatar { width: 40px; height: 40px; }
+    .order-who { align-items: center; width: 100%; }
+    .order-who .recipe-name { font-size: 0.78rem; }
+    .order-who .cat-name { font-size: 0.68rem; }
+    .order-badge { position: absolute; top: -9px; right: -5px; font-size: 0.62rem; padding: 0 5px; }
+    .order-ingredients, .order-ingredients.long { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; }
+    .req-step, .order-ingredients.long .req-step { padding: 0 3px; gap: 1px; font-size: 0.9rem; }
+    .req-step .step-name { display: none; }
+    .req-step .step-num { font-size: 0.62rem; font-weight: 700; }
+    .player-tag { left: auto; right: 8px; top: 6px; bottom: auto; font-size: 0.75rem; padding: 1px 8px; border-width: 2px; }
+    .btn-trash { padding: 8px 10px; font-size: 0.85rem; }
+    .instructions-box { font-size: 0.88rem; }
+    .instructions-box .kbd-tip { display: none; }
+    #start-screen { padding-top: 62px; gap: 10px; }
+    .corner-btns .icon-btn { width: 36px; height: 36px; font-size: 1rem; }
+    .title-row .mascot { width: 54px; height: 54px; }
+    .btn-play { font-size: 1.4rem; padding: 10px 30px; }
+    .btn-play.secondary { font-size: 1.1rem; padding: 10px 20px; }
+    .duel-card .dscore { font-size: 1.9rem; }
+  }
+
+  @media (max-height: 600px) {
+    .title-row .mascot { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+
+  <!-- ===== TELA INICIAL ===== -->
+  <div id="start-screen" class="screen active">
+    <div class="corner-btns">
+      <button class="icon-btn install-btn" id="install-btn" onclick="installApp()" title="Instalar no aparelho">📲 Instalar</button>
+      <button class="icon-btn" onclick="toggleFullscreen()" title="Tela cheia">⛶</button>
+      <button class="icon-btn music-btn" onclick="toggleMusic()" title="Música">🎵</button>
+      <button class="icon-btn sound-btn" onclick="toggleSound()" title="Efeitos sonoros">🔊</button>
+    </div>
+
+    <div class="badge-event">SNEC ExpoDev • Projeto em IA</div>
+
+    <div class="title-row">
+      <svg class="mascot" width="78" height="78" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="72" r="34" fill="#FFD6A5" stroke="#4A2E1B" stroke-width="4"/>
+        <path d="M32 46 C20 35, 35 12, 60 15 C85 12, 100 35, 88 46 Z" fill="#FFFFFF" stroke="#4A2E1B" stroke-width="4"/>
+        <rect x="35" y="42" width="50" height="12" rx="4" fill="#FF595E" stroke="#4A2E1B" stroke-width="3"/>
+        <circle cx="48" cy="68" r="4" fill="#4A2E1B"/>
+        <circle cx="72" cy="68" r="4" fill="#4A2E1B"/>
+        <circle cx="40" cy="76" r="5" fill="#FF9999" opacity="0.7"/>
+        <circle cx="80" cy="76" r="5" fill="#FF9999" opacity="0.7"/>
+        <path d="M48 82 Q60 94 72 82" fill="none" stroke="#4A2E1B" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <h1 class="game-title">Chef <span>Express</span></h1>
+      <div class="mascot cat" id="start-cat" style="width:78px;height:78px"></div>
+    </div>
+
+    <div class="instructions-box">
+      <strong>🐱 Os gatinhos estão com fome!</strong><br>
+      1. Toque nos ingredientes na <b>ordem da comanda</b>, de baixo para cima.<br>
+      2. Entregue rápido para ganhar <b>bônus</b> e subir o combo (até <b>x5</b>). Gatinho 👑 VIP vale <b>dobro</b>!<br>
+      3. Errou o ingrediente ou o gatinho cansou de esperar? O combo volta para x1.
+      <span class="kbd-tip">Teclado: <kbd>1</kbd>–<kbd>9</kbd> <kbd>0</kbd> ingredientes • <kbd>←</kbd> <kbd>→</kbd> trocar pedido • <kbd>Backspace</kbd> limpar prato</span>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-play" onclick="startSolo()">JOGAR</button>
+      <button class="btn-play secondary" onclick="openDuelSetup()">⚔️ Duelo</button>
+    </div>
+
+    <div class="leaderboard-mini">
+      <h3 id="start-rank-title" title="Clique duas vezes para zerar o ranking">🏆 Top Chefs da Feira</h3>
+      <div id="start-rank-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== DUELO: CONFIGURAÇÃO ===== -->
+  <div id="duel-setup" class="screen">
+    <h1 class="game-title" style="font-size:2.4rem;">⚔️ Modo Duelo</h1>
+    <div class="panel">
+      <div style="font-weight:600;">Cada jogador tem <b>60 segundos</b>, um de cada vez.<br>Quem fizer mais pontos vence!</div>
+      <label class="duel-field p1">🔴 Jogador 1
+        <input type="text" id="duel-name-1" class="name-input" placeholder="Nome do jogador 1" maxlength="14" autocomplete="off">
+      </label>
+      <label class="duel-field p2">🔵 Jogador 2
+        <input type="text" id="duel-name-2" class="name-input" placeholder="Nome do jogador 2" maxlength="14" autocomplete="off">
+      </label>
+    </div>
+    <div class="btn-row">
+      <button class="btn-play ghost" onclick="goMenu()">Voltar</button>
+      <button class="btn-play" onclick="startDuel()">Começar!</button>
+    </div>
+  </div>
+
+  <!-- ===== DUELO: VEZ DO JOGADOR ===== -->
+  <div id="turn-screen" class="screen">
+    <div class="badge-event" id="turn-badge">Rodada 1 de 2</div>
+    <div class="turn-sub">Vez de</div>
+    <div class="turn-name" id="turn-name">Jogador</div>
+    <div class="turn-sub" id="turn-sub"></div>
+    <button class="btn-play" onclick="startDuelTurn()">Estou pronto!</button>
+  </div>
+
+  <!-- ===== DUELO: RESULTADO ===== -->
+  <div id="duel-result" class="screen">
+    <h1 class="game-title" style="font-size:2.4rem;" id="duel-title">Temos um vencedor!</h1>
+    <div class="duel-cards" id="duel-cards"></div>
+    <div class="btn-row">
+      <button class="btn-play ghost" onclick="goMenu()">Menu</button>
+      <button class="btn-play" onclick="rematch()">🔁 Revanche</button>
+    </div>
+  </div>
+
+  <!-- ===== TELA DE JOGO ===== -->
+  <div id="game-screen" class="screen">
+    <div class="hud">
+      <div class="hud-item" id="hud-score-box">⭐ <span id="hud-score">0</span></div>
+      <div class="hud-item" id="hud-combo-box">🔥 <span id="hud-combo">x1</span></div>
+      <div class="hud-item" id="hud-timer-box">⏱️ <span id="hud-timer">90</span>s</div>
+      <div class="hud-btns">
+        <button class="icon-btn music-btn" onclick="toggleMusic()" title="Música">🎵</button>
+        <button class="icon-btn sound-btn" onclick="toggleSound()" title="Efeitos sonoros">🔊</button>
+      </div>
+    </div>
+
+    <div class="orders-wrap">
+      <div class="orders-area" id="orders-area"></div>
+      <div class="feedback-toast" id="feedback-toast"></div>
+    </div>
+
+    <!-- No PC/tablet deitado o prato fica ao lado dos ingredientes; no celular, em cima -->
+    <div class="bottom-row">
+      <div class="prep-area">
+        <div class="player-tag" id="player-tag"></div>
+
+        <div class="plate-zone" id="plate-zone">
+          <div class="plate-stack" id="plate-stack"></div>
+          <div class="plate-graphic"></div>
+        </div>
+
+        <button class="btn-trash" onclick="clearPlate()">
+          <span style="font-size:1.4rem;">🗑️</span>
+          <span>Limpar Prato</span>
+        </button>
+      </div>
+
+      <div class="ingredients-grid" id="ingredients-grid"></div>
+    </div>
+
+    <div class="countdown" id="countdown"><span id="countdown-num">3</span></div>
+  </div>
+
+  <!-- ===== TELA FINAL (SOLO) ===== -->
+  <div id="end-screen" class="screen">
+    <h1 class="game-title" style="font-size:2.4rem;">Tempo Esgotado!</h1>
+
+    <div class="panel">
+      <div>Sua Pontuação Final:</div>
+      <div class="final-score-big" id="final-score">0</div>
+      <div class="record-banner" id="record-banner">🏆 NOVO RECORDE DA FEIRA! 🏆</div>
+
+      <div class="stats-row">
+        <div>😺 Gatinhos felizes: <span id="final-dishes">0</span></div>
+        <div>🔥 Combo: <span id="final-max-combo">x1</span></div>
+        <div>🎯 <span id="final-accuracy">100%</span></div>
+      </div>
+
+      <div class="name-form" id="save-form">
+        <input type="text" id="player-name" class="name-input" placeholder="Digite seu nome..." maxlength="16" autocomplete="off">
+        <button class="btn-save" onclick="saveScore()">Salvar</button>
+      </div>
+      <div id="save-confirm"></div>
+
+      <div class="leaderboard-mini" style="max-width:100%;">
+        <h3>🏆 Ranking da Cozinha</h3>
+        <div id="end-rank-list"></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-play ghost" onclick="goMenu()">Menu</button>
+      <button class="btn-play" style="font-size:1.4rem; padding:12px 32px;" onclick="startSolo()">Jogar Novamente</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ================== CONFIGURAÇÃO ==================
+  const SOLO_DURATION = 90;       // segundos da partida solo
+  const DUEL_DURATION = 60;       // segundos de cada jogador no duelo
+  const MAX_COMBO = 5;            // limite do multiplicador
+  const VIP_CHANCE = 0.15;        // chance de um gatinho VIP (pontos em dobro)
+  const IDLE_RETURN_MS = 60000;   // volta para o início após 60s parado no resultado
+  const RANKING_KEY = 'chef_express_ranking';
+  const RANKING_SIZE = 10;
+
+  const INGREDIENTS = [
+    { id: 'pao_base', name: 'Pão Base' },
+    { id: 'carne',    name: 'Carne' },
+    { id: 'queijo',   name: 'Queijo' },
+    { id: 'alface',   name: 'Alface' },
+    { id: 'tomate',   name: 'Tomate' },
+    { id: 'ovo',      name: 'Ovo' },
+    { id: 'bacon',    name: 'Bacon' },
+    { id: 'cebola',   name: 'Cebola' },
+    { id: 'picles',   name: 'Picles' },
+    { id: 'pao_topo', name: 'Pão Topo' }
+  ];
+  const ING_BY_ID = Object.fromEntries(INGREDIENTS.map(i => [i.id, i]));
+
+  // Ícones desenhados (iguais em qualquer aparelho, combinando com as camadas do prato)
+  const L = 'stroke="#4A2E1B" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
+  const svgIcon = body => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+  const ING_ICONS = {
+    pao_base: svgIcon(`
+      <path d="M7 30 Q32 25 57 30 L55 40 Q51 51 32 51 Q13 51 9 40 Z" fill="#E9A752" ${L}/>
+      <path d="M11 32.5 Q32 28.5 53 32.5" fill="none" stroke="#F8DCA8" stroke-width="4" stroke-linecap="round"/>`),
+    carne: svgIcon(`
+      <rect x="5" y="22" width="54" height="21" rx="10.5" fill="#7B3F20" ${L}/>
+      <path d="M16 29 L22 35 M28 29 L34 35 M40 29 L46 35" stroke="#5C2E15" stroke-width="3" stroke-linecap="round"/>`),
+    queijo: svgIcon(`
+      <path d="M6 22 H58 V31 H50 Q49 41 45 41 Q41 41 40 31 H30 Q29 45 24 45 Q19 45 18 31 H14 Q13 37 10 37 Q7 37 6 31 Z" fill="#FFC93C" ${L}/>
+      <circle cx="44" cy="26" r="2" fill="#E9A23B"/><circle cx="20" cy="25.5" r="1.6" fill="#E9A23B"/>`),
+    alface: svgIcon(`
+      <path d="M5 34 Q9 22 16 29 Q20 20 27 28 Q32 19 37 28 Q43 20 48 28 Q55 21 59 33 Q53 44 32 44 Q11 44 5 34 Z" fill="#6BCB3D" ${L}/>
+      <path d="M13 36 Q32 31 51 36" fill="none" stroke="#3E8E26" stroke-width="2.5" stroke-linecap="round"/>`),
+    tomate: svgIcon(`
+      <circle cx="32" cy="32" r="22" fill="#E63946" ${L}/>
+      <circle cx="32" cy="32" r="15" fill="#FF7B84"/>
+      <path d="M32 18 V46 M18 32 H46" stroke="#E63946" stroke-width="3"/>
+      <ellipse cx="25" cy="25" rx="2.2" ry="3" fill="#FFE5C2"/><ellipse cx="39" cy="25" rx="2.2" ry="3" fill="#FFE5C2"/>
+      <ellipse cx="25" cy="39" rx="2.2" ry="3" fill="#FFE5C2"/><ellipse cx="39" cy="39" rx="2.2" ry="3" fill="#FFE5C2"/>`),
+    ovo: svgIcon(`
+      <path d="M10 34 Q6 20 20 17 Q30 9 42 15 Q58 16 56 32 Q60 48 42 50 Q30 56 18 49 Q4 46 10 34 Z" fill="#FFFDF9" ${L}/>
+      <circle cx="32" cy="33" r="10" fill="#FFB703" ${L}/>
+      <circle cx="29" cy="30" r="3" fill="#FFE08A"/>`),
+    bacon: svgIcon(`
+      <path d="M4 25 Q14 17 24 25 T44 25 T61 22 L60 36 Q50 44 40 36 T20 36 T4 39 Z" fill="#B5451B" ${L}/>
+      <path d="M8 31 Q16 25 24 31 T42 31 T57 29" fill="none" stroke="#F4A28C" stroke-width="4" stroke-linecap="round"/>`),
+    cebola: svgIcon(`
+      <circle cx="32" cy="32" r="22" fill="#E0AAFF" ${L}/>
+      <circle cx="32" cy="32" r="15" fill="none" stroke="#9D4EDD" stroke-width="3.5"/>
+      <circle cx="32" cy="32" r="8" fill="#F3DFFF" stroke="#9D4EDD" stroke-width="3.5"/>`),
+    picles: svgIcon(`
+      <circle cx="32" cy="32" r="22" fill="#40916C" ${L}/>
+      <circle cx="32" cy="32" r="15.5" fill="#95D5B2"/>
+      <g fill="#40916C"><circle cx="32" cy="23" r="2.3"/><circle cx="40" cy="30" r="2.3"/><circle cx="37" cy="40" r="2.3"/>
+      <circle cx="27" cy="40" r="2.3"/><circle cx="24" cy="30" r="2.3"/></g>`),
+    pao_topo: svgIcon(`
+      <path d="M7 41 Q7 13 32 13 Q57 13 57 41 Z" fill="#E9A752" ${L}/>
+      <path d="M7 41 H57 V45 Q57 49 52 49 H12 Q7 49 7 45 Z" fill="#C98A3D" ${L}/>
+      <g fill="#FFF6DA"><ellipse cx="22" cy="25" rx="2.6" ry="1.6" transform="rotate(-20 22 25)"/>
+      <ellipse cx="32" cy="20" rx="2.6" ry="1.6"/><ellipse cx="42" cy="25" rx="2.6" ry="1.6" transform="rotate(20 42 25)"/>
+      <ellipse cx="27" cy="32" rx="2.6" ry="1.6" transform="rotate(-10 27 32)"/><ellipse cx="38" cy="32" rx="2.6" ry="1.6" transform="rotate(10 38 32)"/>
+      <ellipse cx="17" cy="35" rx="2.6" ry="1.6"/><ellipse cx="47" cy="35" rx="2.6" ry="1.6"/></g>`)
+  };
+
+  const RECIPES = [
+    { name: 'X-Burger',      items: ['pao_base', 'carne', 'queijo', 'pao_topo'] },
+    { name: 'Misto Quente',  items: ['pao_base', 'queijo', 'bacon', 'pao_topo'] },
+    { name: 'X-Bacon',       items: ['pao_base', 'carne', 'queijo', 'bacon', 'pao_topo'] },
+    { name: 'X-Egg',         items: ['pao_base', 'carne', 'ovo', 'queijo', 'pao_topo'] },
+    { name: 'X-Salada',      items: ['pao_base', 'carne', 'queijo', 'alface', 'tomate', 'pao_topo'] },
+    { name: 'X-Picles',      items: ['pao_base', 'carne', 'queijo', 'picles', 'cebola', 'pao_topo'] },
+    { name: 'Veggie',        items: ['pao_base', 'queijo', 'alface', 'tomate', 'cebola', 'pao_topo'] },
+    { name: 'X-Duplo',       items: ['pao_base', 'carne', 'queijo', 'carne', 'queijo', 'pao_topo'] },
+    { name: 'Chef Especial', items: ['pao_base', 'carne', 'queijo', 'bacon', 'ovo', 'alface', 'pao_topo'] },
+    { name: 'X-Tudo',        items: ['pao_base', 'carne', 'queijo', 'bacon', 'ovo', 'alface', 'tomate', 'pao_topo'] }
+  ];
+
+  // ================== GATINHOS ==================
+  const CAT_NAMES = ['Mingau', 'Pipoca', 'Paçoca', 'Nina', 'Luna', 'Chico', 'Bento', 'Mel', 'Biscoito',
+                     'Sushi', 'Tofu', 'Amora', 'Pudim', 'Faísca', 'Bolinha', 'Café', 'Jujuba', 'Nuvem'];
+  const CAT_COATS = [
+    { fur: '#F4A261', mark: '#C8682A', pattern: 'tabby' },   // laranja rajado
+    { fur: '#8D99AE', mark: '#5C677D', pattern: 'tabby' },   // cinza rajado
+    { fur: '#3D3D3D', mark: '#FFFFFF', pattern: 'tuxedo' },  // preto e branco
+    { fur: '#FFFFFF', mark: '#F4A261', pattern: 'spot' },    // branco com mancha
+    { fur: '#F1DCC0', mark: '#7B5B45', pattern: 'siamese' }, // siamês
+    { fur: '#2B2B2B', mark: '#2B2B2B', pattern: 'solid' },   // pretinho
+    { fur: '#E9C46A', mark: '#B5892E', pattern: 'tabby' },   // amarelinho
+    { fur: '#FFFFFF', mark: '#3D3D3D', pattern: 'spot' }     // branco com mancha preta
+  ];
+  const CAT_EYES = ['#2D6A4F', '#3A86FF', '#E9A23B', '#7B2CBF'];
+  const CAT_ACCESSORIES = ['none', 'bow', 'flower', 'none', 'bell'];
+
+  function randomCat(vip) {
+    const recentNames = orders.map(o => o.cat.name);
+    const freeNames = CAT_NAMES.filter(n => !recentNames.includes(n));
+    return {
+      name: freeNames[Math.floor(Math.random() * freeNames.length)],
+      coat: CAT_COATS[Math.floor(Math.random() * CAT_COATS.length)],
+      eye: CAT_EYES[Math.floor(Math.random() * CAT_EYES.length)],
+      acc: vip ? 'crown' : CAT_ACCESSORIES[Math.floor(Math.random() * CAT_ACCESSORIES.length)]
+    };
+  }
+
+  // Desenha o rostinho do gato em SVG. mood: 'happy' | 'ok' | 'angry' | 'love'
+  function catSVG(cat, mood) {
+    const { fur, mark, pattern } = cat.coat;
+    const line = '#4A2E1B';
+    const dark = fur === '#2B2B2B' || fur === '#3D3D3D';
+    const inner = dark ? '#B56576' : '#FFADC6';
+    let s = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">`;
+    // orelhas
+    s += `<path d="M16 48 L22 8 L46 28 Z" fill="${fur}" stroke="${line}" stroke-width="4" stroke-linejoin="round"/>`;
+    s += `<path d="M84 48 L78 8 L54 28 Z" fill="${fur}" stroke="${line}" stroke-width="4" stroke-linejoin="round"/>`;
+    s += `<path d="M24 36 L26 18 L38 28 Z" fill="${pattern === 'siamese' ? mark : inner}"/>`;
+    s += `<path d="M76 36 L74 18 L62 28 Z" fill="${pattern === 'siamese' ? mark : inner}"/>`;
+    // cabeça
+    s += `<ellipse cx="50" cy="58" rx="38" ry="32" fill="${fur}" stroke="${line}" stroke-width="4"/>`;
+    // pelagem
+    if (pattern === 'tabby') {
+      s += `<g stroke="${mark}" stroke-width="4" stroke-linecap="round">
+              <path d="M50 29 L50 39"/><path d="M40 31 L42 39"/><path d="M60 31 L58 39"/>
+              <path d="M14 56 L22 57"/><path d="M86 56 L78 57"/></g>`;
+    } else if (pattern === 'tuxedo') {
+      s += `<path d="M50 40 C38 52, 30 66, 34 82 Q50 92 66 82 C70 66, 62 52, 50 40 Z" fill="${mark}"/>`;
+    } else if (pattern === 'spot') {
+      s += `<ellipse cx="66" cy="44" rx="13" ry="10" fill="${mark}"/>`;
+    } else if (pattern === 'siamese') {
+      s += `<ellipse cx="50" cy="70" rx="20" ry="15" fill="${mark}" opacity="0.85"/>`;
+    }
+    // olhos
+    const eyeFill = dark ? '#FFE066' : line;
+    if (mood === 'happy' || mood === 'love') {
+      if (mood === 'love') {
+        s += `<path d="M36 52 c-4-6-12-2-8 4 l8 7 l8-7 c4-6-4-10-8-4z" fill="#FF4D6D" stroke="${line}" stroke-width="2"/>`;
+        s += `<path d="M64 52 c-4-6-12-2-8 4 l8 7 l8-7 c4-6-4-10-8-4z" fill="#FF4D6D" stroke="${line}" stroke-width="2"/>`;
+      } else {
+        s += `<path d="M29 58 Q36 49 43 58" fill="none" stroke="${dark ? '#FFE066' : line}" stroke-width="4" stroke-linecap="round"/>`;
+        s += `<path d="M57 58 Q64 49 71 58" fill="none" stroke="${dark ? '#FFE066' : line}" stroke-width="4" stroke-linecap="round"/>`;
+      }
+    } else {
+      s += `<ellipse cx="36" cy="56" rx="6" ry="7" fill="${dark ? cat.eye : '#fff'}" stroke="${line}" stroke-width="2"/>`;
+      s += `<ellipse cx="64" cy="56" rx="6" ry="7" fill="${dark ? cat.eye : '#fff'}" stroke="${line}" stroke-width="2"/>`;
+      s += `<circle cx="36" cy="57" r="3.5" fill="${dark ? line : cat.eye}"/><circle cx="64" cy="57" r="3.5" fill="${dark ? line : cat.eye}"/>`;
+      s += `<circle cx="34.5" cy="54.5" r="1.4" fill="#fff"/><circle cx="62.5" cy="54.5" r="1.4" fill="#fff"/>`;
+      if (mood === 'angry') {
+        s += `<path d="M26 44 L43 50" stroke="${dark ? '#FFE066' : line}" stroke-width="4" stroke-linecap="round"/>`;
+        s += `<path d="M74 44 L57 50" stroke="${dark ? '#FFE066' : line}" stroke-width="4" stroke-linecap="round"/>`;
+      }
+    }
+    // bochechas
+    if (mood !== 'angry') {
+      s += `<ellipse cx="26" cy="68" rx="6" ry="4" fill="#FF8FAB" opacity="0.7"/><ellipse cx="74" cy="68" rx="6" ry="4" fill="#FF8FAB" opacity="0.7"/>`;
+    } else {
+      s += `<path d="M76 30 l6 -4 m-3 8 l7 0" stroke="#D90429" stroke-width="3" stroke-linecap="round"/>`;
+    }
+    // nariz e boca
+    s += `<path d="M46 64 L54 64 L50 69 Z" fill="#FF7096" stroke="${line}" stroke-width="2" stroke-linejoin="round"/>`;
+    const mouthColor = dark ? '#FFE066' : line;
+    if (mood === 'angry') {
+      s += `<path d="M41 79 Q50 72 59 79" fill="none" stroke="${mouthColor}" stroke-width="3.5" stroke-linecap="round"/>`;
+    } else if (mood === 'ok') {
+      s += `<path d="M43 72 Q46.5 75 50 71 Q53.5 75 57 72" fill="none" stroke="${mouthColor}" stroke-width="3" stroke-linecap="round"/>`;
+    } else {
+      s += `<path d="M42 71 Q46 79 50 71 Q54 79 58 71" fill="#FF8FAB" stroke="${mouthColor}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    // bigodes
+    s += `<g stroke="${dark ? '#DDD' : line}" stroke-width="2" stroke-linecap="round" opacity="0.8">
+            <path d="M22 64 L4 61"/><path d="M22 69 L5 71"/><path d="M78 64 L96 61"/><path d="M78 69 L95 71"/></g>`;
+    // acessório
+    if (cat.acc === 'bow') {
+      s += `<g transform="translate(68 22)"><path d="M0 0 L-12 -8 L-12 8 Z M0 0 L12 -8 L12 8 Z" fill="#FF4D6D" stroke="${line}" stroke-width="2.5" stroke-linejoin="round"/><circle r="4" fill="#FF4D6D" stroke="${line}" stroke-width="2.5"/></g>`;
+    } else if (cat.acc === 'flower') {
+      s += `<g transform="translate(30 24)" stroke="${line}" stroke-width="2"><circle cx="0" cy="-6" r="5" fill="#FFD6E0"/><circle cx="6" cy="0" r="5" fill="#FFD6E0"/><circle cx="0" cy="6" r="5" fill="#FFD6E0"/><circle cx="-6" cy="0" r="5" fill="#FFD6E0"/><circle r="4" fill="#FFD166"/></g>`;
+    } else if (cat.acc === 'bell') {
+      s += `<path d="M30 86 Q50 94 70 86" fill="none" stroke="#E63946" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="93" r="5" fill="#FFD166" stroke="${line}" stroke-width="2"/>`;
+    } else if (cat.acc === 'crown') {
+      s += `<path d="M32 26 L34 6 L43 16 L50 2 L57 16 L66 6 L68 26 Z" fill="#FFD166" stroke="${line}" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="18" r="3" fill="#E63946"/>`;
+    }
+    return s + '</svg>';
+  }
+
+  function moodFor(pct) {
+    return pct > 55 ? 'happy' : (pct > 25 ? 'ok' : 'angry');
+  }
+
+  // ================== UTILIDADES ==================
+  const $ = id => document.getElementById(id);
+
+  function escapeHTML(str) {
+    return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function storageGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function storageSet(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) { /* sem armazenamento: ignora */ }
+  }
+
+  // ================== ÁUDIO ==================
+  let audioCtx = null;
+  let musicGain = null;
+  let noiseBuffer = null;
+  let soundOn = storageGet('chef_express_sound') !== 'off';
+  let musicOn = storageGet('chef_express_music') !== 'off';
+
+  function ensureAudio() {
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        musicGain = audioCtx.createGain();
+        musicGain.gain.value = 1;
+        musicGain.connect(audioCtx.destination);
+        noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.5, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      }
+      if (audioCtx.state === 'suspended' && !document.hidden) audioCtx.resume();
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function tone(freq, type, duration, vol = 0.12, delay = 0, dest = null) {
+    if (!ensureAudio()) return;
+    const t = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+    osc.connect(gain);
+    gain.connect(dest || audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + duration + 0.02);
+  }
+  function playTone(freq, type, duration, vol, delay) {
+    if (soundOn) tone(freq, type, duration, vol, delay);
+  }
+
+  function noise(t, duration, vol, freq, dest) {
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = freq;
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+    src.connect(filter); filter.connect(gain); gain.connect(dest || audioCtx.destination);
+    src.start(t);
+    src.stop(t + duration + 0.02);
+  }
+
+  function soundClick(step = 0) { playTone(520 + step * 40, 'sine', 0.09); }
+  function soundSuccess() {
+    playTone(587.33, 'triangle', 0.12);
+    playTone(880, 'triangle', 0.22, 0.12, 0.09);
+  }
+  function soundCombo() {
+    [523, 659, 784, 1047].forEach((f, i) => playTone(f, 'triangle', 0.15, 0.1, i * 0.07));
+  }
+  function soundError() { playTone(180, 'sawtooth', 0.22, 0.15); }
+  function soundTick() { playTone(1000, 'square', 0.05, 0.05); }
+  function soundCountdown(go) { playTone(go ? 880 : 440, 'triangle', go ? 0.35 : 0.15, 0.14); }
+  function soundEnd() {
+    [784, 659, 523, 392].forEach((f, i) => playTone(f, 'triangle', 0.2, 0.12, i * 0.12));
+  }
+  // "Miau!" sintetizado: sobe e desce o tom
+  function soundMeow(happy = true, delay = 0) {
+    if (!soundOn || !ensureAudio()) return;
+    const t = audioCtx.currentTime + delay;
+    const base = happy ? 620 + Math.random() * 120 : 380;
+    const osc = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    filter.type = 'bandpass';
+    filter.Q.value = 3;
+    osc.frequency.setValueAtTime(base * 0.8, t);
+    osc.frequency.linearRampToValueAtTime(base * 1.35, t + 0.12);
+    osc.frequency.exponentialRampToValueAtTime(base * 0.75, t + 0.42);
+    filter.frequency.setValueAtTime(900, t);
+    filter.frequency.linearRampToValueAtTime(2200, t + 0.12);
+    filter.frequency.linearRampToValueAtTime(800, t + 0.42);
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.linearRampToValueAtTime(0.22, t + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+    osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + 0.5);
+  }
+  // Gatinho bravo: "fffff" (chiado)
+  function soundHiss() {
+    if (!soundOn || !ensureAudio()) return;
+    noise(audioCtx.currentTime, 0.45, 0.12, 3000);
+  }
+
+  // ---- Música de fundo procedural (sem arquivos) ----
+  const N = { C3: 130.81, A2: 110.00, F2: 87.31, G2: 98.00,
+              C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77, C6: 1046.50, D6: 1174.66 };
+  const BASS_ROOTS = [N.C3, N.A2, N.F2, N.G2];
+  const BASS_PATTERN = [1, 0, 2, 0, 1, 1, 2, 0];
+  const MELODY_A = [
+    N.E5, 0, N.G5, 0, N.C6, 0, N.G5, 0,
+    N.E5, 0, N.A5, 0, N.C6, 0, N.A5, 0,
+    N.F5, 0, N.A5, 0, N.C6, 0, N.A5, 0,
+    N.G5, 0, N.B5, 0, N.D6, 0, N.B5, N.G5
+  ];
+  const MELODY_B = [
+    N.C6, 0, 0, N.G5, 0, N.E5, N.G5, 0,
+    N.A5, 0, 0, N.E5, 0, N.C5, N.E5, 0,
+    N.F5, 0, N.A5, N.C6, 0, N.A5, N.F5, 0,
+    N.G5, 0, N.D5, 0, N.G5, 0, 0, 0
+  ];
+
+  const Music = {
+    playing: false, step: 0, loop: 0, nextTime: 0, timer: null, tempo: 132,
+    start() {
+      if (!musicOn || this.playing || !ensureAudio()) return;
+      this.playing = true;
+      this.step = 0;
+      this.loop = 0;
+      this.tempo = 132;
+      this.nextTime = audioCtx.currentTime + 0.08;
+      this.timer = setInterval(() => this.schedule(), 25);
+    },
+    stop() {
+      this.playing = false;
+      clearInterval(this.timer);
+    },
+    schedule() {
+      const eighth = 60 / this.tempo / 2;
+      while (this.nextTime < audioCtx.currentTime + 0.12) {
+        this.playStep(this.step, this.nextTime, eighth);
+        this.nextTime += eighth;
+        this.step = (this.step + 1) % 32;
+        if (this.step === 0) this.loop++;
+      }
+    },
+    playStep(step, t, eighth) {
+      const bar = Math.floor(step / 8);
+      const b = BASS_PATTERN[step % 8];
+      if (b) tone(BASS_ROOTS[bar] * b, 'triangle', eighth * 0.9, 0.09, t - audioCtx.currentTime, musicGain);
+      const mel = (this.loop % 2 === 0 ? MELODY_A : MELODY_B)[step];
+      if (mel) tone(mel, 'square', eighth * 0.8, 0.022, t - audioCtx.currentTime, musicGain);
+      if (step % 2 === 1) noise(t, 0.03, 0.025, 7000, musicGain);
+    }
+  };
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    storageSet('chef_express_sound', soundOn ? 'on' : 'off');
+    updateAudioButtons();
+    if (soundOn) soundClick();
+  }
+  function toggleMusic() {
+    musicOn = !musicOn;
+    storageSet('chef_express_music', musicOn ? 'on' : 'off');
+    updateAudioButtons();
+    if (!musicOn) Music.stop();
+    else if (running) Music.start();
+  }
+  function updateAudioButtons() {
+    document.querySelectorAll('.sound-btn').forEach(b => { b.textContent = soundOn ? '🔊' : '🔇'; });
+    document.querySelectorAll('.music-btn').forEach(b => b.classList.toggle('off', !musicOn));
+  }
+
+  // pausa todo o áudio quando a aba/app sai da tela
+  document.addEventListener('visibilitychange', () => {
+    if (!audioCtx) return;
+    if (document.hidden) audioCtx.suspend();
+    else audioCtx.resume();
+  });
+
+  function toggleFullscreen() {
+    const el = document.documentElement;
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el);
+    } else {
+      (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
+    }
+  }
+
+  // ================== ESTADO ==================
+  let mode = 'solo';               // 'solo' | 'duel'
+  let roundDuration = SOLO_DURATION;
+  let duel = { names: ['', ''], results: [], turn: 0 };
+
+  let score = 0;
+  let timeLeft = SOLO_DURATION;
+  let combo = 1;
+  let maxCombo = 1;
+  let dishesDelivered = 0;
+  let correctClicks = 0;
+  let wrongClicks = 0;
+  let orders = [];
+  let selectedOrderId = null;
+  let currentPlate = [];
+  let orderCounter = 1;
+  let scoreSaved = false;
+  let running = false;
+  let lastFrame = 0;
+  let lastShownSecond = SOLO_DURATION;
+  let currentScreen = 'start-screen';
+  let lastSavedId = null;
+  let idleTimer = null;
+  let countdownTimer = null;
+
+  // ================== UI ==================
+  function initUI() {
+    const grid = $('ingredients-grid');
+    grid.innerHTML = '';
+    INGREDIENTS.forEach((ing, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'ing-btn';
+      btn.id = `ing-${ing.id}`;
+      btn.innerHTML = `<span class="ing-key">${(idx + 1) % 10}</span><span class="ing-icon">${ING_ICONS[ing.id]}</span><span class="ing-name">${ing.name}</span>`;
+      btn.onclick = () => addIngredient(ing.id);
+      grid.appendChild(btn);
+    });
+    $('start-cat').innerHTML = catSVG({ coat: CAT_COATS[0], eye: CAT_EYES[0], acc: 'bow' }, 'happy');
+    updateAudioButtons();
+    renderLeaderboards();
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active', 'entering'));
+    const el = $(id);
+    el.classList.add('active');
+    currentScreen = id;
+    clearTimeout(idleTimer);
+    // telas que aparecem logo após uma partida ignoram toques por 1s (evita clique sem querer)
+    if (['end-screen', 'turn-screen', 'duel-result'].includes(id)) {
+      el.classList.add('entering');
+      setTimeout(() => el.classList.remove('entering'), 1000);
+    }
+    if (id === 'end-screen' || id === 'duel-result') armIdleReturn();
+  }
+
+  function armIdleReturn() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      if (currentScreen === 'end-screen' || currentScreen === 'duel-result') goMenu();
+    }, IDLE_RETURN_MS);
+  }
+
+  function goMenu() {
+    running = false;
+    Music.stop();
+    clearEffects();
+    clearInterval(countdownTimer);
+    renderLeaderboards();
+    showScreen('start-screen');
+  }
+
+  // ================== MODOS ==================
+  function startSolo() {
+    mode = 'solo';
+    roundDuration = SOLO_DURATION;
+    startRound();
+  }
+
+  function openDuelSetup() {
+    showScreen('duel-setup');
+    setTimeout(() => $('duel-name-1').focus(), 100);
+  }
+
+  function startDuel() {
+    duel.names = [
+      $('duel-name-1').value.trim() || 'Jogador 1',
+      $('duel-name-2').value.trim() || 'Jogador 2'
+    ];
+    duel.results = [];
+    duel.turn = 0;
+    showTurnScreen();
+  }
+
+  function rematch() {
+    duel.results = [];
+    duel.turn = 0;
+    showTurnScreen();
+  }
+
+  function showTurnScreen() {
+    const t = duel.turn;
+    $('turn-badge').textContent = `Rodada ${t + 1} de 2`;
+    $('turn-name').textContent = (t === 0 ? '🔴 ' : '🔵 ') + duel.names[t];
+    $('turn-sub').textContent = t === 0
+      ? `Você tem ${DUEL_DURATION} segundos. Deixe os gatinhos felizes!`
+      : `${duel.names[0]} fez ${duel.results[0].score} pontos. Consegue superar?`;
+    showScreen('turn-screen');
+  }
+
+  function startDuelTurn() {
+    mode = 'duel';
+    roundDuration = DUEL_DURATION;
+    startRound();
+  }
+
+  // ================== FLUXO DA PARTIDA ==================
+  function startRound() {
+    running = false;
+    clearInterval(countdownTimer);
+    Music.stop();
+
+    score = 0;
+    timeLeft = roundDuration;
+    lastShownSecond = roundDuration;
+    combo = 1;
+    maxCombo = 1;
+    dishesDelivered = 0;
+    correctClicks = 0;
+    wrongClicks = 0;
+    orders = [];
+    currentPlate = [];
+    orderCounter = 1;
+    scoreSaved = false;
+    lastSavedId = null;
+
+    $('hud-timer-box').classList.remove('timer-warning');
+    $('save-form').style.display = 'flex';
+    $('save-confirm').style.display = 'none';
+    $('player-name').value = '';
+
+    const tag = $('player-tag');
+    if (mode === 'duel') {
+      const t = duel.turn;
+      tag.style.display = 'block';
+      tag.className = 'player-tag' + (t === 0 ? ' p1' : '');
+      tag.textContent = t === 0 ? `🎮 ${duel.names[0]}` : `🎮 ${duel.names[1]} • 🎯 ${duel.results[0].score}`;
+    } else {
+      tag.style.display = 'none';
+    }
+
+    spawnOrder();
+    spawnOrder();
+    spawnOrder();
+    selectedOrderId = orders[0].id;
+
+    updateHUD();
+    renderOrders(true);
+    renderPlate();
+    showScreen('game-screen');
+    runCountdown();
+  }
+
+  function runCountdown() {
+    const overlay = $('countdown');
+    const num = $('countdown-num');
+    const steps = ['3', '2', '1', 'VAI!'];
+    let i = 0;
+
+    const show = () => {
+      num.textContent = steps[i];
+      num.style.animation = 'none';
+      void num.offsetWidth;
+      num.style.animation = '';
+      soundCountdown(i === steps.length - 1);
+    };
+
+    overlay.classList.add('show');
+    show();
+    countdownTimer = setInterval(() => {
+      i++;
+      if (i < steps.length) {
+        show();
+      } else {
+        clearInterval(countdownTimer);
+        overlay.classList.remove('show');
+        running = true;
+        Music.start();
+        lastFrame = performance.now();
+        requestAnimationFrame(loop);
+      }
+    }, 700);
+  }
+
+  function loop(now) {
+    if (!running) return;
+    // delta limitado: aba em segundo plano / travadas não "pulam" o tempo
+    const dt = Math.min((now - lastFrame) / 1000, 0.25);
+    lastFrame = now;
+    update(dt);
+    if (running) requestAnimationFrame(loop);
+  }
+
+  function update(dt) {
+    timeLeft -= dt;
+
+    const shownSecond = Math.max(0, Math.ceil(timeLeft));
+    if (shownSecond !== lastShownSecond) {
+      lastShownSecond = shownSecond;
+      if (shownSecond <= 15) {
+        $('hud-timer-box').classList.add('timer-warning');
+        Music.tempo = 165; // música acelera no final
+      }
+      if (shownSecond <= 10 && shownSecond > 0) soundTick();
+      updateHUD();
+    }
+
+    if (timeLeft <= 0) {
+      endRound();
+      return;
+    }
+
+    let changed = false;
+    for (let i = orders.length - 1; i >= 0; i--) {
+      orders[i].remaining -= dt;
+      if (orders[i].remaining <= 0) {
+        expireOrder(i);
+        changed = true;
+      }
+    }
+
+    if (changed) renderOrders();
+    else updateOrderBars();
+  }
+
+  function expireOrder(index) {
+    const expired = orders[index];
+    const card = $(`card-${expired.id}`);
+    if (card) catPop(expired.cat, card, false);
+    soundHiss();
+    showToast(`😾 ${expired.cat.name} cansou de esperar! Combo zerado`, true);
+    combo = 1;
+    orders.splice(index, 1);
+    spawnOrder();
+    if (selectedOrderId === expired.id) {
+      selectMostUrgent();
+      currentPlate = [];
+      renderPlate();
+    }
+    updateHUD();
+  }
+
+  function spawnOrder() {
+    // receitas liberadas aos poucos: simples → médias → todas
+    const maxLen = dishesDelivered < 3 ? 5 : (dishesDelivered < 7 ? 6 : 99);
+    const allowed = RECIPES.filter(r => r.items.length <= maxLen);
+    const notOnScreen = allowed.filter(r => !orders.some(o => o.name === r.name));
+    const pool = notOnScreen.length ? notOnScreen : allowed;
+    const recipe = pool[Math.floor(Math.random() * pool.length)];
+    const vip = dishesDelivered >= 3 && Math.random() < VIP_CHANCE && !orders.some(o => o.vip);
+    // dificuldade progressiva: o tempo do pedido encolhe a cada prato (até 60%)
+    const difficulty = Math.max(0.6, 1 - dishesDelivered * 0.03);
+    const maxTime = (16 + recipe.items.length * 2.5) * difficulty * (vip ? 0.8 : 1);
+    orders.push({
+      id: orderCounter++,
+      name: recipe.name,
+      items: [...recipe.items],
+      maxTime,
+      remaining: maxTime,
+      vip,
+      cat: randomCat(vip),
+      mood: 'happy',
+      isNew: true
+    });
+  }
+
+  function selectMostUrgent() {
+    if (orders.length === 0) { selectedOrderId = null; return; }
+    selectedOrderId = orders.reduce((a, b) => (b.remaining < a.remaining ? b : a)).id;
+  }
+
+  function selectOrder(id) {
+    if (!running || selectedOrderId === id) return;
+    selectedOrderId = id;
+    currentPlate = [];
+    soundClick();
+    renderOrders();
+    renderPlate();
+  }
+
+  function cycleOrder(dir) {
+    const idx = orders.findIndex(o => o.id === selectedOrderId);
+    const next = orders[(idx + dir + orders.length) % orders.length];
+    selectOrder(next.id);
+  }
+
+  function addIngredient(ingId) {
+    if (!running) return;
+    const activeOrder = orders.find(o => o.id === selectedOrderId);
+    if (!activeOrder) return;
+
+    const expectedIng = activeOrder.items[currentPlate.length];
+    const btn = $(`ing-${ingId}`);
+
+    if (ingId === expectedIng) {
+      soundClick(currentPlate.length);
+      correctClicks++;
+      currentPlate.push(ingId);
+      const pts = 10 * combo;
+      score += pts;
+      flashButton(btn, 'ok');
+      floatText(`+${pts}`, $('plate-zone'), true);
+      updateHUD(true);
+      renderPlate(true);
+      renderOrders();
+
+      if (currentPlate.length === activeOrder.items.length) completeOrder(activeOrder);
+    } else {
+      soundError();
+      wrongClicks++;
+      combo = 1;
+      updateHUD();
+      flashButton(btn, 'wrong');
+      showToast(`❌ Errou! Agora vai: ${ING_BY_ID[expectedIng].name}`, true);
+      flashButton($(`ing-${expectedIng}`), 'hint', 1200); // dica: o botão certo pisca
+      const plateZone = $('plate-zone');
+      plateZone.classList.remove('shake');
+      void plateZone.offsetWidth;
+      plateZone.classList.add('shake');
+    }
+  }
+
+  function completeOrder(order) {
+    const speedRatio = order.remaining / order.maxTime;
+    const speedBonus = Math.round(speedRatio * 100);
+    const totalEarned = (100 + speedBonus) * combo * (order.vip ? 2 : 1);
+
+    score += totalEarned;
+    dishesDelivered++;
+    const comboBefore = combo;
+    combo = Math.min(combo + 1, MAX_COMBO);
+    if (combo > maxCombo) maxCombo = combo;
+
+    if (combo > comboBefore && combo >= 3) soundCombo(); else soundSuccess();
+    soundMeow(true, 0.15);
+
+    const card = $(`card-${order.id}`);
+    if (card) catPop(order.cat, card, true);
+
+    const plateZone = $('plate-zone');
+    flyDishAway();
+    floatText(`+${totalEarned}`, plateZone);
+    confettiBurst(plateZone);
+    showToast(order.vip
+      ? `👑 ${order.cat.name} VIP amou! +${totalEarned} pts (x2)`
+      : speedBonus >= 60
+        ? `⚡ ${order.cat.name} amou a rapidez! +${totalEarned} pts`
+        : `😺 ${order.cat.name} ficou feliz! +${totalEarned} pts`);
+
+    const idx = orders.findIndex(o => o.id === order.id);
+    orders.splice(idx, 1);
+    spawnOrder();
+    selectMostUrgent();
+    currentPlate = [];
+
+    updateHUD(true);
+    renderPlate();
+    renderOrders();
+  }
+
+  function clearPlate() {
+    if (!running || currentPlate.length === 0) return;
+    soundClick();
+    currentPlate = [];
+    renderPlate();
+    renderOrders();
+    showToast('🗑️ Prato limpo!');
+  }
+
+  function roundStats() {
+    const totalClicks = correctClicks + wrongClicks;
+    return {
+      score,
+      dishes: dishesDelivered,
+      maxCombo,
+      accuracy: totalClicks ? Math.round(correctClicks / totalClicks * 100) : 0
+    };
+  }
+
+  function clearEffects() {
+    document.querySelectorAll('.cat-pop, .heart, .float-pts, .confetti, .flying-dish').forEach(el => el.remove());
+  }
+
+  function endRound() {
+    running = false;
+    timeLeft = 0;
+    Music.stop();
+    clearEffects();
+    updateHUD();
+    soundEnd();
+    const stats = roundStats();
+
+    if (mode === 'duel') {
+      duel.results[duel.turn] = stats;
+      if (duel.turn === 0) {
+        duel.turn = 1;
+        showTurnScreen();
+      } else {
+        showDuelResult();
+      }
+      return;
+    }
+
+    const ranking = getRanking();
+    const prevBest = ranking.length ? ranking[0].score : 0;
+    $('final-score').textContent = stats.score;
+    $('final-dishes').textContent = stats.dishes;
+    $('final-max-combo').textContent = 'x' + stats.maxCombo;
+    $('final-accuracy').textContent = (correctClicks + wrongClicks) ? stats.accuracy + '%' : '-';
+    $('record-banner').style.display = stats.score > prevBest ? 'block' : 'none';
+
+    renderLeaderboards();
+    showScreen('end-screen');
+    setTimeout(() => $('player-name').focus(), 1000);
+  }
+
+  function showDuelResult() {
+    const [a, b] = duel.results;
+    const winner = a.score === b.score ? -1 : (a.score > b.score ? 0 : 1);
+    $('duel-title').textContent = winner === -1 ? 'Empate! 🤝' : 'Temos um vencedor!';
+
+    const cards = $('duel-cards');
+    cards.innerHTML = '';
+    duel.results.forEach((r, i) => {
+      const card = document.createElement('div');
+      card.className = 'duel-card' + (i === winner ? ' winner' : '');
+      card.innerHTML = `
+        <div class="crown">${i === winner ? '👑' : ''}</div>
+        <div class="dname"></div>
+        <div class="dscore">${r.score}</div>
+        <div class="dstats">😺 ${r.dishes} gatinhos • 🔥 x${r.maxCombo} • 🎯 ${r.accuracy}%</div>`;
+      card.querySelector('.dname').textContent = (i === 0 ? '🔴 ' : '🔵 ') + duel.names[i];
+      cards.appendChild(card);
+    });
+
+    showScreen('duel-result');
+    soundCombo();
+    if (winner !== -1) {
+      setTimeout(() => confettiBurst(cards.children[winner]), 150);
+      setTimeout(() => confettiBurst(cards.children[winner]), 600);
+    }
+  }
+
+  // ================== RENDERIZAÇÃO ==================
+  function renderOrders(allNew = false) {
+    const area = $('orders-area');
+    area.innerHTML = '';
+
+    orders.forEach(order => {
+      const isSelected = order.id === selectedOrderId;
+      const pct = Math.max(0, (order.remaining / order.maxTime) * 100);
+      order.mood = moodFor(pct);
+      const card = document.createElement('div');
+      card.className = 'order-card'
+        + (isSelected ? ' selected' : '')
+        + (order.vip ? ' vip' : '')
+        + ((order.isNew || allNew) ? ' new' : '')
+        + (pct < 25 ? ' urgent' : '');
+      card.id = `card-${order.id}`;
+      card.onclick = () => selectOrder(order.id);
+      order.isNew = false;
+
+      const stepsHTML = order.items.map((itemId, index) => {
+        const ing = ING_BY_ID[itemId];
+        let statusClass = '';
+        if (isSelected) {
+          if (index < currentPlate.length) statusClass = 'done';
+          else if (index === currentPlate.length) statusClass = 'current';
+        }
+        return `<div class="req-step ${statusClass}"><span class="step-icon">${ING_ICONS[itemId]}</span><span class="step-num">${index + 1}.</span><span class="step-name">${ing.name}</span></div>`;
+      }).join('');
+
+      const badge = isSelected ? (order.vip ? '👑 ATUAL' : 'ATUAL') : (order.vip ? '👑 VIP x2' : '#' + order.id);
+      card.innerHTML = `
+        <div class="order-header">
+          <div class="cat-avatar" id="cat-${order.id}">${catSVG(order.cat, order.mood)}</div>
+          <div class="order-who">
+            <span class="cat-name">${order.cat.name} pede:</span>
+            <span class="recipe-name">${order.name}</span>
+          </div>
+          <span class="order-badge">${badge}</span>
+        </div>
+        <div class="timer-bar-bg">
+          <div class="timer-bar-fill" id="bar-${order.id}" style="width:${pct}%; background-color:${barColor(pct)}"></div>
+        </div>
+        <div class="order-ingredients${order.items.length > 5 ? ' long' : ''}">${stepsHTML}</div>
+      `;
+      area.appendChild(card);
+    });
+
+  }
+
+  function barColor(pct) {
+    return pct > 50 ? '#52B788' : (pct > 25 ? '#FF9F1C' : '#EF476F');
+  }
+
+  function updateOrderBars() {
+    orders.forEach(o => {
+      const pct = Math.max(0, (o.remaining / o.maxTime) * 100);
+      const bar = $(`bar-${o.id}`);
+      if (bar) {
+        bar.style.width = pct + '%';
+        bar.style.backgroundColor = barColor(pct);
+      }
+      const card = $(`card-${o.id}`);
+      if (card) card.classList.toggle('urgent', pct < 25);
+      // troca a carinha do gato quando o humor muda
+      const mood = moodFor(pct);
+      if (mood !== o.mood) {
+        o.mood = mood;
+        const avatar = $(`cat-${o.id}`);
+        if (avatar) avatar.innerHTML = catSVG(o.cat, mood);
+        if (mood === 'angry') soundMeow(false);
+      }
+    });
+  }
+
+  function renderPlate(animateLast = false) {
+    const stack = $('plate-stack');
+    stack.innerHTML = '';
+    currentPlate.forEach((ingId, idx) => {
+      const div = document.createElement('div');
+      div.className = `layer ${ingId}`;
+      div.title = ING_BY_ID[ingId].name;
+      if (!(animateLast && idx === currentPlate.length - 1)) div.style.animation = 'none';
+      stack.appendChild(div);
+    });
+  }
+
+  function updateHUD(bumpScore = false) {
+    $('hud-score').textContent = score;
+    $('hud-combo').textContent = 'x' + combo;
+    $('hud-timer').textContent = Math.max(0, Math.ceil(timeLeft));
+
+    const comboBox = $('hud-combo-box');
+    comboBox.classList.toggle('combo-hot', combo >= 3 && combo < MAX_COMBO);
+    comboBox.classList.toggle('combo-max', combo >= MAX_COMBO);
+
+    if (bumpScore) {
+      const box = $('hud-score-box');
+      box.classList.remove('bump');
+      void box.offsetWidth;
+      box.classList.add('bump');
+    }
+  }
+
+  let toastTimeout = null;
+  function showToast(msg, bad = false) {
+    const toast = $('feedback-toast');
+    toast.textContent = msg;
+    toast.classList.toggle('bad', bad);
+    toast.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toast.classList.remove('show'), 1600);
+  }
+
+  function flashButton(btn, cls, ms = 250) {
+    if (!btn) return;
+    btn.classList.remove('ok', 'wrong', 'hint');
+    void btn.offsetWidth;
+    btn.classList.add(cls);
+    clearTimeout(btn._flash);
+    btn._flash = setTimeout(() => btn.classList.remove(cls), ms);
+  }
+
+  // ================== EFEITOS ==================
+  function centerOf(el) {
+    const c = $('game-container').getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    return { x: r.left - c.left + r.width / 2, y: r.top - c.top + r.height / 2, rect: r, c };
+  }
+
+  function floatText(text, anchorEl, small = false) {
+    const { x, y } = centerOf(anchorEl);
+    const el = document.createElement('div');
+    el.className = 'float-pts' + (small ? ' small' : '');
+    el.textContent = text;
+    // pontos pequenos saem ao lado do prato; o grande sai do centro
+    el.style.left = (x + (small ? 30 + Math.random() * 20 : 0)) + 'px';
+    el.style.top = (y - (small ? 55 : 0)) + 'px';
+    $('game-container').appendChild(el);
+    setTimeout(() => el.remove(), 1000);
+  }
+
+  function confettiBurst(anchorEl) {
+    const { x, y } = centerOf(anchorEl);
+    const colors = ['#FF595E', '#FFD166', '#52B788', '#4CC9F0', '#FF9F1C', '#C77DFF'];
+    const container = $('game-container');
+    for (let i = 0; i < 22; i++) {
+      const p = document.createElement('div');
+      p.className = 'confetti';
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 80 + Math.random() * 120;
+      p.style.left = x + 'px';
+      p.style.top = y + 'px';
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+      p.style.setProperty('--dy', (Math.sin(angle) * dist - 60) + 'px');
+      p.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      container.appendChild(p);
+      setTimeout(() => p.remove(), 950);
+    }
+  }
+
+  // Gatinho aparece sobre o card: feliz com corações ou bravo indo embora
+  function catPop(cat, cardEl, happy) {
+    const { x, y } = centerOf(cardEl);
+    const container = $('game-container');
+    const pop = document.createElement('div');
+    pop.className = 'cat-pop ' + (happy ? 'happy' : 'angry');
+    pop.style.left = x + 'px';
+    pop.style.top = y + 'px';
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = happy ? (cat.acc === 'crown' ? 'Miau real! 👑' : 'Miau! 💖') : 'Hmpf! 😾';
+    pop.appendChild(bubble);
+    pop.insertAdjacentHTML('beforeend', catSVG(cat, happy ? 'love' : 'angry'));
+    container.appendChild(pop);
+    setTimeout(() => pop.remove(), 1350);
+
+    if (happy) {
+      for (let i = 0; i < 5; i++) {
+        const h = document.createElement('div');
+        h.className = 'heart';
+        h.textContent = ['💖', '💕', '😻', '💗', '✨'][i];
+        h.style.left = (x - 30 + Math.random() * 60) + 'px';
+        h.style.top = (y - 10) + 'px';
+        h.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
+        h.style.animationDelay = (i * 0.08) + 's';
+        container.appendChild(h);
+        setTimeout(() => h.remove(), 1300);
+      }
+    }
+  }
+
+  function flyDishAway() {
+    const stack = $('plate-stack');
+    if (!stack.children.length) return;
+    const { rect, c } = centerOf(stack);
+    const clone = stack.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.className = 'flying-dish';
+    clone.style.left = (rect.left - c.left) + 'px';
+    clone.style.top = (rect.top - c.top) + 'px';
+    clone.style.width = rect.width + 'px';
+    clone.querySelectorAll('.layer').forEach(l => { l.style.animation = 'none'; });
+    $('game-container').appendChild(clone);
+    setTimeout(() => clone.remove(), 650);
+  }
+
+  // ================== RANKING (localStorage) ==================
+  function getRanking() {
+    const raw = storageGet(RANKING_KEY);
+    if (!raw) return [];
+    try {
+      const data = JSON.parse(raw);
+      return Array.isArray(data) ? data.filter(e => e && typeof e.score === 'number') : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveScore() {
+    if (scoreSaved || mode !== 'solo') return;
+    const name = $('player-name').value.trim() || 'Chef Anônimo';
+    const entry = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), name, score, dishes: dishesDelivered };
+
+    const ranking = getRanking();
+    ranking.push(entry);
+    ranking.sort((a, b) => b.score - a.score);
+    const position = ranking.findIndex(e => e.id === entry.id) + 1;
+    storageSet(RANKING_KEY, JSON.stringify(ranking.slice(0, RANKING_SIZE)));
+
+    scoreSaved = true;
+    lastSavedId = entry.id;
+    $('save-form').style.display = 'none';
+    const confirmEl = $('save-confirm');
+    confirmEl.style.display = 'block';
+    confirmEl.textContent = position <= RANKING_SIZE
+      ? `✅ Salvo! Você está em ${position}º lugar no ranking!`
+      : `✅ Salvo! Faltou pouco para o top ${RANKING_SIZE}, tente de novo!`;
+    soundSuccess();
+    renderLeaderboards();
+  }
+
+  function renderLeaderboards() {
+    const ranking = getRanking();
+    const medals = ['🥇', '🥈', '🥉'];
+    const build = (limit) => {
+      const list = ranking.slice(0, limit);
+      if (!list.length) return '<div class="rank-empty">Ninguém jogou ainda. Seja o primeiro chef!</div>';
+      return list.map((entry, idx) => `
+        <div class="rank-row${entry.id && entry.id === lastSavedId ? ' me' : ''}">
+          <span>${medals[idx] || (idx + 1) + 'º'} <strong>${escapeHTML(entry.name)}</strong></span>
+          <span>${entry.score} pts</span>
+        </div>`).join('');
+    };
+    $('start-rank-list').innerHTML = build(3);
+    $('end-rank-list').innerHTML = build(5);
+  }
+
+  function resetRanking() {
+    if (confirm('Zerar o ranking da feira? Essa ação não pode ser desfeita.')) {
+      storageSet(RANKING_KEY, '[]');
+      lastSavedId = null;
+      renderLeaderboards();
+    }
+  }
+
+  // ================== ENTRADAS ==================
+  $('player-name').addEventListener('keydown', e => { if (e.key === 'Enter') saveScore(); });
+  $('duel-name-1').addEventListener('keydown', e => { if (e.key === 'Enter') $('duel-name-2').focus(); });
+  $('duel-name-2').addEventListener('keydown', e => { if (e.key === 'Enter') startDuel(); });
+  $('start-rank-title').addEventListener('dblclick', resetRanking);
+
+  // qualquer interação adia a volta automática para o início
+  ['pointerdown', 'keydown', 'input'].forEach(evt =>
+    document.addEventListener(evt, () => {
+      if (currentScreen === 'end-screen' || currentScreen === 'duel-result') armIdleReturn();
+    })
+  );
+
+  document.addEventListener('keydown', e => {
+    const screenEl = $(currentScreen);
+    if (screenEl.classList.contains('entering')) return;
+
+    if (e.key === 'Enter' && e.target.tagName !== 'INPUT') {
+      if (currentScreen === 'start-screen') { e.preventDefault(); startSolo(); return; }
+      if (currentScreen === 'turn-screen') { e.preventDefault(); startDuelTurn(); return; }
+    }
+    if (currentScreen !== 'game-screen' || !running) return;
+
+    if (/^[0-9]$/.test(e.key)) {
+      e.preventDefault();
+      const idx = e.key === '0' ? 9 : Number(e.key) - 1;
+      if (INGREDIENTS[idx]) addIngredient(INGREDIENTS[idx].id);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      cycleOrder(-1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      cycleOrder(1);
+    } else if (e.key === 'Backspace' || e.key === 'Delete') {
+      e.preventDefault();
+      clearPlate();
+    }
+  });
+
+  // ================== INSTALAÇÃO / OFFLINE ==================
+  let deferredInstall = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstall = e;
+    $('install-btn').style.display = 'block';
+  });
+  window.addEventListener('appinstalled', () => { $('install-btn').style.display = 'none'; });
+  function installApp() {
+    if (!deferredInstall) return;
+    deferredInstall.prompt();
+    deferredInstall.userChoice.finally(() => {
+      deferredInstall = null;
+      $('install-btn').style.display = 'none';
+    });
+  }
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+
+  initUI();
+</script>
+</body>
+</html>
