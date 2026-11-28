@@ -161,6 +161,36 @@
     gap: 14px;
   }
   .ranking-title { color: #E76F51; font-size: 1.2rem; }
+  .rank-status { font-size: 0.85rem; color: #8A6A50; font-weight: 600; margin-top: -6px; }
+  .rank-row .rank-avatar { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #4A2E1B; object-fit: cover; vertical-align: middle; margin-right: 2px; }
+
+  /* Login com Google */
+  .auth-box { position: absolute; top: 12px; left: 12px; z-index: 15; display: none; align-items: center; }
+  .auth-box.show { display: flex; }
+  .btn-google {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: #fff; color: #4A2E1B; border: 3px solid #4A2E1B; border-radius: 12px;
+    padding: 6px 12px; font-weight: 700; font-size: 0.95rem; box-shadow: 0 3px 0 #4A2E1B; cursor: pointer;
+  }
+  .btn-google:active { transform: translateY(3px); box-shadow: none; }
+  .btn-google svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .btn-google.big { font-size: 1.05rem; padding: 9px 16px; }
+  .auth-user {
+    display: flex; align-items: center; gap: 6px; background: #FFFDF9; border: 3px solid #4A2E1B;
+    border-radius: 12px; padding: 3px 4px; box-shadow: 0 3px 0 #4A2E1B; font-weight: 700; color: #4A2E1B; font-size: 0.9rem;
+  }
+  .auth-user img { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #4A2E1B; object-fit: cover; }
+  .auth-user .uname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+  .auth-user button {
+    background: #EF476F; color: #fff; border: 2px solid #4A2E1B; border-radius: 8px;
+    font-weight: 700; font-size: 0.78rem; padding: 3px 8px; cursor: pointer;
+  }
+  .guest-hint { font-size: 0.9rem; font-weight: 600; color: #6B4F3A; min-height: 1.2em; margin-top: -4px; }
+  .online-save { display: none; flex-direction: column; gap: 6px; align-items: center; font-weight: 700; }
+  .online-save.show { display: flex; }
+  .online-save .msg { color: #2D6A4F; }
+  .online-save .msg.bad { color: #D90429; }
+  .online-save .alt-link { background: none; border: none; color: #8A6A50; text-decoration: underline; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
   #ranking-list .rank-row { font-size: 1.05rem; padding: 4px 8px; }
   .mascot.cat { animation-delay: -1.2s; }
   @keyframes bob {
@@ -1013,6 +1043,9 @@
     .instructions-box .kbd-tip { display: none; }
     #start-screen { padding-top: 62px; gap: 10px; }
     .corner-btns .icon-btn { width: 36px; height: 36px; font-size: 1rem; }
+    .btn-google { font-size: 0.8rem; padding: 5px 8px; gap: 5px; }
+    .btn-google.big { font-size: 0.92rem; }
+    .auth-user .uname { max-width: 70px; }
     .title-row .chef-portrait { width: 78px; height: 104px; }
     .title-row .cat { width: 54px; height: 54px; }
     .btn-play { font-size: 1.4rem; padding: 10px 30px; }
@@ -1033,6 +1066,7 @@
 
   <!-- ===== TELA INICIAL ===== -->
   <div id="start-screen" class="screen active">
+    <div class="auth-box" id="auth-box"></div>
     <div class="corner-btns">
       <button class="icon-btn install-btn" id="install-btn" onclick="installApp()" title="Instalar no aparelho">📲 Instalar</button>
       <button class="icon-btn" onclick="toggleFullscreen()" title="Tela cheia">⛶</button>
@@ -1061,13 +1095,15 @@
       <button class="btn-play secondary" onclick="openDuelSetup()">⚔️ Duelo</button>
       <button class="btn-play ghost" onclick="openRanking()">🏆 Ranking</button>
     </div>
+    <div class="guest-hint" id="guest-hint"></div>
   </div>
 
   <!-- ===== RANKING ===== -->
   <div id="ranking-screen" class="screen">
-    <h1 class="game-title" style="font-size:2.4rem;">🏆 Ranking</h1>
+    <h1 class="game-title" style="font-size:2.4rem;" id="ranking-heading">🏆 Ranking</h1>
     <div class="panel">
-      <h3 id="ranking-title" class="ranking-title" title="Clique duas vezes para zerar o ranking">Top Chefs da Feira</h3>
+      <h3 id="ranking-title" class="ranking-title" title="Clique duas vezes para zerar o ranking deste aparelho">Top Chefs da Feira</h3>
+      <div id="ranking-status" class="rank-status"></div>
       <div id="ranking-list"></div>
     </div>
     <div class="btn-row">
@@ -1177,9 +1213,10 @@
         <button class="btn-save" onclick="saveScore()">Salvar</button>
       </div>
       <div id="save-confirm"></div>
+      <div id="online-save" class="online-save"></div>
 
       <div class="leaderboard-mini" style="max-width:100%;">
-        <h3>🏆 Ranking da Cozinha</h3>
+        <h3 id="end-rank-heading">🏆 Ranking da Cozinha</h3>
         <div id="end-rank-list"></div>
       </div>
     </div>
@@ -1199,6 +1236,21 @@
   const MAX_COMBO = 5;            // limite do multiplicador
   const VIP_CHANCE = 0.15;        // chance de um gatinho VIP (pontos em dobro)
   const IDLE_RETURN_MS = 60000;   // volta para o início após 60s parado no resultado
+
+  // Ranking online (Firebase). Cole aqui a configuração do seu projeto Firebase
+  // (Configurações do projeto → Seus apps → App da Web). Com null, usa só o ranking do aparelho.
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyDaES8Pkja_5DJSWgHNdr1Achj4tFL8QXQ",
+    authDomain: "leandrao-x-tudao.firebaseapp.com",
+    projectId: "leandrao-x-tudao",
+    storageBucket: "leandrao-x-tudao.firebasestorage.app",
+    messagingSenderId: "287182375034",
+    appId: "1:287182375034:web:e046f457683719e2a793c3"
+  };
+  window.FIREBASE_CONFIG = FIREBASE_CONFIG;
+  // Com o ranking online ativo: só quem entra com Google pontua; sem login dá para jogar, mas não salva.
+  const ONLINE_RANKING = !!FIREBASE_CONFIG;
+  const KIOSK_LOGOUT_ON_IDLE = true; // sai da conta Google quando o jogo volta sozinho para o início
   const RANKING_KEY = 'chef_express_ranking';
   const RANKING_SIZE = 10;
 
@@ -1694,6 +1746,7 @@
     $('start-chef').innerHTML = chefMarkup('normal', 'portrait');
     setChef('normal');
     updateAudioButtons();
+    renderAuthUI();
     renderLeaderboards();
   }
 
@@ -1714,7 +1767,10 @@
   function armIdleReturn() {
     clearTimeout(idleTimer);
     idleTimer = setTimeout(() => {
-      if (currentScreen === 'end-screen' || currentScreen === 'duel-result') goMenu();
+      if (currentScreen === 'end-screen' || currentScreen === 'duel-result') {
+        if (KIOSK_LOGOUT_ON_IDLE && Online.user) signOutOnline(); // próximo jogador não fica na conta de outro
+        goMenu();
+      }
     }, IDLE_RETURN_MS);
   }
 
@@ -1736,6 +1792,7 @@
 
   function openRanking() {
     renderLeaderboards();
+    refreshOnlineTop();
     showScreen('ranking-screen');
   }
 
@@ -1797,9 +1854,13 @@
     lastSavedId = null;
 
     $('hud-timer-box').classList.remove('timer-warning');
-    $('save-form').style.display = 'flex';
+    $('save-form').style.display = ONLINE_RANKING ? 'none' : 'flex';
     $('save-confirm').style.display = 'none';
     $('player-name').value = '';
+    lastRound = null;
+    onlineState = 'idle';
+    onlineResult = null;
+    renderOnlineSave();
 
     const tag = $('player-tag');
     if (mode === 'duel') {
@@ -2078,8 +2139,9 @@
       return;
     }
 
-    const ranking = getRanking();
+    const ranking = ONLINE_RANKING ? (Online.top || []) : getRanking();
     const prevBest = ranking.length ? ranking[0].score : 0;
+    lastRound = { score: stats.score, dishes: stats.dishes };
     $('final-score').textContent = stats.score;
     $('final-dishes').textContent = stats.dishes;
     $('final-max-combo').textContent = 'x' + stats.maxCombo;
@@ -2088,7 +2150,14 @@
 
     renderLeaderboards();
     showScreen('end-screen');
-    setTimeout(() => $('player-name').focus(), 1000);
+    if (ONLINE_RANKING) {
+      $('save-form').style.display = 'none';
+      if (Online.api && Online.user) submitOnline();
+      else renderOnlineSave();
+      refreshOnlineTop();
+    } else {
+      setTimeout(() => $('player-name').focus(), 1000);
+    }
   }
 
   function showDuelResult() {
@@ -2325,6 +2394,126 @@
     setTimeout(() => clone.remove(), 650);
   }
 
+  // ================== RANKING ONLINE (Firebase) ==================
+  // O módulo no fim da página carrega o Firebase e chama registerOnline(api).
+  const Online = { api: null, user: null, top: null, loading: false, error: false, failed: false };
+  let lastRound = null;        // { score, dishes } da última partida solo
+  let onlineState = 'idle';    // idle | saving | done | error
+  let onlineResult = null;
+
+  const GOOGLE_G = `<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+
+  window.registerOnline = api => {
+    Online.api = api;
+    api.onUser(u => {
+      const before = Online.user && Online.user.uid;
+      Online.user = u;
+      renderAuthUI();
+      // entrou na conta na tela final → salva a partida que acabou de jogar
+      if (u && u.uid !== before && currentScreen === 'end-screen' && lastRound && onlineState !== 'done') submitOnline();
+      else renderOnlineSave();
+      renderLeaderboards();
+    });
+    renderAuthUI();
+    refreshOnlineTop();
+  };
+
+  // chamado pelo módulo se o Firebase não carregar (ex.: aparelho sem internet)
+  window.onlineFailed = () => {
+    Online.failed = true;
+    Online.error = true;
+    renderAuthUI();
+    renderOnlineSave();
+    renderLeaderboards();
+  };
+
+  const firstName = n => String(n || 'Chef').trim().split(/\s+/)[0];
+
+  function renderAuthUI() {
+    const box = $('auth-box');
+    const hint = $('guest-hint');
+    if (!ONLINE_RANKING) { box.classList.remove('show'); hint.textContent = ''; return; }
+    hint.textContent = Online.user
+      ? `🏆 Jogando como ${firstName(Online.user.name)}: sua pontuação vai para o ranking!`
+      : '🔓 Jogando sem login: a pontuação não vai para o ranking.';
+    if (!Online.api) {
+      box.classList.remove('show');
+      if (Online.failed) hint.textContent = '📴 Sem internet: dá para jogar, mas o ranking está indisponível.';
+      return;
+    }
+    box.classList.add('show');
+    if (Online.user) {
+      const photo = Online.user.photo
+        ? `<img src="${escapeHTML(Online.user.photo)}" alt="" referrerpolicy="no-referrer">` : '<span>👤</span>';
+      box.innerHTML = `<div class="auth-user">${photo}<span class="uname"></span><button onclick="signOutOnline()">Sair</button></div>`;
+      box.querySelector('.uname').textContent = firstName(Online.user.name);
+    } else {
+      box.innerHTML = `<button class="btn-google" onclick="signInOnline()">${GOOGLE_G}<span>Entrar com Google</span></button>`;
+    }
+  }
+
+  async function signInOnline() {
+    if (!Online.api) return;
+    try { await Online.api.signIn(); }
+    catch (e) { alert('Não foi possível entrar com o Google agora. Verifique a internet e tente de novo.'); }
+  }
+
+  function signOutOnline() {
+    if (Online.api) Online.api.signOut().catch(() => {});
+  }
+
+  async function refreshOnlineTop() {
+    if (!Online.api) return;
+    Online.loading = true;
+    renderLeaderboards();
+    try {
+      Online.top = await Online.api.top(RANKING_SIZE);
+      Online.error = false;
+    } catch (e) {
+      Online.error = true;
+    }
+    Online.loading = false;
+    renderLeaderboards();
+  }
+
+  async function submitOnline() {
+    if (!Online.api || !Online.user || !lastRound) return;
+    onlineState = 'saving';
+    renderOnlineSave();
+    try {
+      onlineResult = await Online.api.submitScore(lastRound);
+      onlineState = 'done';
+      if (onlineResult.improved) soundSuccess();
+    } catch (e) {
+      onlineState = 'error';
+    }
+    renderOnlineSave();
+    refreshOnlineTop();
+  }
+
+  function renderOnlineSave() {
+    const el = $('online-save');
+    if (!ONLINE_RANKING || mode !== 'solo' || !lastRound) { el.classList.remove('show'); return; }
+    el.classList.add('show');
+    if (!Online.api) {
+      el.innerHTML = '<div class="msg bad">📴 Sem internet: essa pontuação não entrou no ranking.</div>';
+    } else if (!Online.user) {
+      el.innerHTML = `<div class="msg bad">🔓 Você jogou sem login: essa pontuação não entra no ranking.</div>
+        <button class="btn-google big" onclick="signInOnline()">${GOOGLE_G}<span>Entrar com Google e salvar</span></button>`;
+    } else if (onlineState === 'saving') {
+      el.innerHTML = '<div class="msg">⏳ Salvando no ranking online…</div>';
+    } else if (onlineState === 'done') {
+      const r = onlineResult;
+      el.innerHTML = `<div class="msg">${r.improved
+        ? `✅ Novo recorde pessoal! Você está em ${r.rank}º lugar no ranking online.`
+        : `👍 Sua melhor marca continua ${r.best} pts (${r.rank}º lugar).`}</div>`;
+    } else if (onlineState === 'error') {
+      el.innerHTML = `<div class="msg bad">⚠️ Sem conexão: não deu para salvar online.</div><button class="btn-save" onclick="submitOnline()">Tentar de novo</button>`;
+    } else {
+      el.innerHTML = '';
+    }
+  }
+
   // ================== RANKING (localStorage) ==================
   function getRanking() {
     const raw = storageGet(RANKING_KEY);
@@ -2361,22 +2550,43 @@
   }
 
   function renderLeaderboards() {
-    const ranking = getRanking();
+    const useOnline = ONLINE_RANKING;
+    const ranking = useOnline ? (Online.error ? [] : (Online.top || [])) : getRanking();
+    const myUid = Online.user && Online.user.uid;
     const medals = ['🥇', '🥈', '🥉'];
     const build = (limit) => {
       const list = ranking.slice(0, limit);
-      if (!list.length) return '<div class="rank-empty">Ninguém jogou ainda. Seja o primeiro chef!</div>';
-      return list.map((entry, idx) => `
-        <div class="rank-row${entry.id && entry.id === lastSavedId ? ' me' : ''}">
-          <span>${medals[idx] || (idx + 1) + 'º'} <strong>${escapeHTML(entry.name)}</strong></span>
+      if (!list.length) {
+        if (useOnline && Online.error) return '<div class="rank-empty">📴 Sem internet: placar indisponível agora.</div>';
+        if (useOnline && !Online.top) return '<div class="rank-empty">⏳ Carregando o placar…</div>';
+        return '<div class="rank-empty">Ninguém jogou ainda. Seja o primeiro chef!</div>';
+      }
+      return list.map((entry, idx) => {
+        const me = useOnline ? (myUid && entry.uid === myUid) : (entry.id && entry.id === lastSavedId);
+        const avatar = useOnline && entry.photo
+          ? `<img class="rank-avatar" src="${escapeHTML(entry.photo)}" alt="" referrerpolicy="no-referrer"> ` : '';
+        const name = useOnline ? firstName(entry.name) : entry.name;
+        return `
+        <div class="rank-row${me ? ' me' : ''}">
+          <span>${medals[idx] || (idx + 1) + 'º'} ${avatar}<strong>${escapeHTML(name)}</strong></span>
           <span>${entry.score} pts</span>
-        </div>`).join('');
+        </div>`;
+      }).join('');
     };
     $('ranking-list').innerHTML = build(10);
     $('end-rank-list').innerHTML = build(5);
+
+    $('ranking-heading').textContent = useOnline ? '🌎 Ranking Online' : '🏆 Ranking';
+    $('end-rank-heading').textContent = useOnline ? '🌎 Ranking Online' : '🏆 Ranking da Cozinha';
+    const status = useOnline ? 'Placar de todos os aparelhos • só quem entra com Google pontua' : '';
+    $('ranking-status').textContent = status;
   }
 
   function resetRanking() {
+    if (ONLINE_RANKING) {
+      alert('O ranking online é zerado pelo console do Firebase: Firestore Database → apague a coleção "scores".');
+      return;
+    }
     if (confirm('Zerar o ranking da feira? Essa ação não pode ser desfeita.')) {
       storageSet(RANKING_KEY, '[]');
       lastSavedId = null;
@@ -2445,6 +2655,73 @@
   }
 
   initUI();
+</script>
+
+<!-- Ranking online: login com Google + placar no Firestore. Só roda se FIREBASE_CONFIG estiver preenchido. -->
+<script type="module">
+  const config = window.FIREBASE_CONFIG;
+  if (config) {
+    try {
+      const V = '10.12.2';
+      const [{ initializeApp }, A, F] = await Promise.all([
+        import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+        import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+        import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)
+      ]);
+      const app = initializeApp(config);
+      const auth = A.getAuth(app);
+      const db = F.getFirestore(app);
+      const provider = new A.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' }); // na feira, sempre escolher a conta
+      const toUser = u => u ? { uid: u.uid, name: u.displayName || 'Chef', photo: u.photoURL || '' } : null;
+      A.getRedirectResult(auth).catch(() => {});
+
+      window.registerOnline({
+        onUser: cb => A.onAuthStateChanged(auth, u => cb(toUser(u))),
+        async signIn() {
+          try {
+            await A.signInWithPopup(auth, provider);
+          } catch (e) {
+            if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
+            if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
+              return A.signInWithRedirect(auth, provider);
+            }
+            throw e;
+          }
+        },
+        signOut: () => A.signOut(auth),
+        // Guarda só a MELHOR pontuação de cada jogador (1 documento por conta)
+        async submitScore({ score, dishes }) {
+          const u = auth.currentUser;
+          if (!u) throw new Error('not-signed-in');
+          const ref = F.doc(db, 'scores', u.uid);
+          const snap = await F.getDoc(ref);
+          const prev = snap.exists() ? snap.data().score : -1;
+          let best = Math.max(prev, 0);
+          const improved = score > prev;
+          if (improved) {
+            await F.setDoc(ref, {
+              name: (u.displayName || 'Chef').slice(0, 40),
+              photo: (u.photoURL || '').slice(0, 500),
+              score, dishes,
+              updatedAt: F.serverTimestamp()
+            });
+            best = score;
+          }
+          const higher = await F.getCountFromServer(
+            F.query(F.collection(db, 'scores'), F.where('score', '>', best)));
+          return { improved, best, rank: higher.data().count + 1 };
+        },
+        async top(n) {
+          const snap = await F.getDocs(F.query(F.collection(db, 'scores'), F.orderBy('score', 'desc'), F.limit(n)));
+          return snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+        }
+      });
+    } catch (e) {
+      console.warn('Ranking online indisponível (sem internet?).', e);
+      window.onlineFailed();
+    }
+  }
 </script>
 </body>
 </html>
