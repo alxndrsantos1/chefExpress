@@ -1,6 +1,6 @@
 // Service worker do Leandrão X-Tudão: guarda o jogo no aparelho para funcionar sem internet.
 // Ao publicar uma nova versão do jogo, aumente o número abaixo para os aparelhos baixarem a atualização.
-const CACHE = 'chef-express-v6';
+const CACHE = 'chef-express-v7';
 const FILES = [
   './',
   './index.html',

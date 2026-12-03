@@ -17,8 +17,8 @@ Jogo do estande da SNEC ExpoDev. O chef Leandrão atende gatinhos famintos: mont
 O site é publicado pelo Render a partir da branch `main` deste repositório.
 Todo commit novo na `main` vira uma publicação nova automaticamente.
 
-**Ao publicar uma versão nova**, aumente o número em `const CACHE = 'chef-express-v6'` no `sw.js`
-(v6 → v7…). Assim, os aparelhos que já instalaram o jogo baixam a atualização.
+**Ao publicar uma versão nova**, aumente o número em `const CACHE = 'chef-express-v7'` no `sw.js`
+(v7 → v8…). Assim, os aparelhos que já instalaram o jogo baixam a atualização.
 
 ## Ranking online com login Google (Firebase)
 - **Sem login:** dá para jogar normalmente, mas a pontuação **não entra** no ranking.

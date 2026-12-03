@@ -1347,6 +1347,37 @@
     .instructions-box { font-size: 0.9rem; padding: 10px 16px 8px; }
   }
 
+  /* telas de ranking / resultado / duelo: centraliza sem cortar; se faltar altura, só a lista rola */
+  #ranking-screen, #end-screen, #duel-setup, #turn-screen, #duel-result {
+    justify-content: flex-start;
+    padding-top: 16px;
+    padding-bottom: 22px;
+    overflow-y: auto;
+  }
+  #ranking-screen > :first-child, #end-screen > :first-child, #duel-setup > :first-child,
+  #turn-screen > :first-child, #duel-result > :first-child { margin-top: auto; }
+  #ranking-screen > :last-child, #end-screen > :last-child, #duel-setup > :last-child,
+  #turn-screen > :last-child, #duel-result > :last-child { margin-bottom: auto; }
+  #ranking-screen > *, #end-screen > *, #duel-setup > *, #turn-screen > *, #duel-result > * { flex-shrink: 0; }
+  #ranking-screen { gap: 10px; }
+  #ranking-screen .panel { flex-shrink: 1; min-height: 0; gap: 6px; padding: 14px 20px; }
+  #ranking-list { min-height: 0; overflow-y: auto; }
+  #ranking-list .rank-row { padding: 2px 8px; }
+  #ranking-list .rank-avatar { width: 24px; height: 24px; }
+  #ranking-screen .game-title { line-height: 1.15; }
+
+  /* tela final em telas baixas: mini-ranking com o top 3 (o completo fica na tela de ranking) */
+  @media (max-height: 780px) {
+    #end-screen { gap: 8px; }
+    #end-screen .game-title { font-size: 2rem !important; }
+    #end-screen .panel { gap: 7px; padding: 12px 20px; }
+    #end-screen .final-score-big { font-size: 2.5rem; }
+    #end-rank-list .rank-row:nth-child(n+4) { display: none; }
+  }
+  @media (max-height: 680px) {
+    #end-screen .leaderboard-mini { display: none; }
+  }
+
   /* menos movimento para quem pediu isso no sistema */
   @media (prefers-reduced-motion: reduce) {
     .mascot, .order-card.urgent:not(.selected), .order-card.urgent .cat-avatar, .hud-item.combo-max,
