@@ -6,9 +6,10 @@ Jogo do estande da SNEC ExpoDev. O chef Leandrão atende gatinhos famintos: mont
 
 ## Arquivos
 - `index.html`: o jogo inteiro.
-- `img/leandrao.jpeg`: arte do chef Leandrão (1152×1536). Sem ela, o jogo usa um desenho provisório.
+- `img/leandrao-recorte.webp`: arte do Leandrão sem o fundo cinza (usada no jogo).
+- `img/leandrao.jpeg`: arte original (1152×1536), usada como plano B se o recorte não carregar.
 - `manifest.webmanifest` e `sw.js`: deixam o jogo instalável e funcionando **sem internet**.
-- `fonts/`: fonte Fredoka (licença SIL Open Font License).
+- `fonts/`: fontes Fredoka, Lilita One e Patrick Hand (todas com licença SIL Open Font License).
 - `icons/`: ícones do app.
 - `firestore.rules`: regras de segurança do placar online (cole no Firebase).
 
@@ -16,8 +17,8 @@ Jogo do estande da SNEC ExpoDev. O chef Leandrão atende gatinhos famintos: mont
 O site é publicado pelo Render a partir da branch `main` deste repositório.
 Todo commit novo na `main` vira uma publicação nova automaticamente.
 
-**Ao publicar uma versão nova**, aumente o número em `const CACHE = 'chef-express-v5'` no `sw.js`
-(v5 → v6…). Assim, os aparelhos que já instalaram o jogo baixam a atualização.
+**Ao publicar uma versão nova**, aumente o número em `const CACHE = 'chef-express-v6'` no `sw.js`
+(v6 → v7…). Assim, os aparelhos que já instalaram o jogo baixam a atualização.
 
 ## Ranking online com login Google (Firebase)
 - **Sem login:** dá para jogar normalmente, mas a pontuação **não entra** no ranking.

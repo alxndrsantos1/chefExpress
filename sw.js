@@ -1,11 +1,14 @@
 // Service worker do Leandrão X-Tudão: guarda o jogo no aparelho para funcionar sem internet.
 // Ao publicar uma nova versão do jogo, aumente o número abaixo para os aparelhos baixarem a atualização.
-const CACHE = 'chef-express-v5';
+const CACHE = 'chef-express-v6';
 const FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
   './fonts/fredoka-latin.woff2',
+  './fonts/lilita-one-latin.woff2',
+  './fonts/patrick-hand-latin.woff2',
+  './img/leandrao-recorte.webp',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
